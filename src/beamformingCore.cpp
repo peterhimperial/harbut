@@ -4,7 +4,6 @@
 
 #include <cmath>
 #include <complex>
-#include <iostream>
 #include <utility>
 #include <vector>
 
@@ -102,8 +101,6 @@ void beamform(std::complex<float> * bfImg,
 
 
     float k0 = 2 * pi * freq / c0;
-    float omega = 2*pi*freq;
-
     float bigPiFact = -std::sqrt(8*pi*k0);
 
     Eigen::MatrixXcf aMat;
@@ -188,9 +185,6 @@ void beamform(std::complex<float> * bfImg,
                     float cross=ax*byr[rCnt] - ay*bxr[rCnt];
                     float angProj = cross/((r+smallOffset)*(r+smallOffset));
 
-                    float transAng = std::acos( std::fabs(cross)/(r+smallOffset)/brr[rCnt] );
-                    int beamSel = (int)std::round(std::fabs(transAng)/dThetaBeam);
-
                     std::complex<float> steerVal = bigPiFact*std::sqrt(r)*std::complex<float>(std::cos(-k0*r-0.25f*pi),std::sin(-k0*r-0.25f*pi))*angProj;
 
                     if (nBeam > 0) {
@@ -233,8 +227,6 @@ void beamformOverlap(std::complex<float> * bfImg,
               float * tx, float * ty,
               int nBeam, float dThetaBeam, std::complex<float> * beamVals) {
 
-    std::cout << "BFOL" << std::endl;
-
     Eigen::setNbThreads(1);
 
     Eigen::MatrixXcf kMatEig(nTrans,nTrans);
@@ -245,8 +237,6 @@ void beamformOverlap(std::complex<float> * bfImg,
 
 
     float k0 = 2 * pi * freq / c0;
-    float omega = 2*pi*freq;
-
     float bigPiFact = -std::sqrt(8*pi*k0);
 
 
@@ -332,8 +322,6 @@ void beamformDist(std::complex<float> * bfImg,
               float * sx, float * sy, float * rx, float * ry,
               float * distS, float * distR,
               int nBeam, float dThetaBeam, std::complex<float> * beamVals) {
-
-    std::cout << "BFDist" << std::endl;
 
     Eigen::setNbThreads(1);
 
@@ -468,8 +456,6 @@ void beamformDistOverlap(std::complex<float> * bfImg,
               float * tx, float * ty,
               float * dist,
               int nBeam, float dThetaBeam, std::complex<float> * beamVals) {
-    std::cout << "BFDistOL" << std::endl;
-
     Eigen::setNbThreads(1);
 
     Eigen::MatrixXcf kMatEig(nTrans,nTrans);
