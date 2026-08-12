@@ -65,6 +65,17 @@ function [outputs, inputs] = harbutRegressionCases(inputs)
         bf.kMat, bf.freq, bf.c0, bf.sx, bf.sy, bf.rx, bf.ry, ...
         bf.gx, bf.gy, bf.backgroundVelocity, bf.gx, bf.gy);
 
+    % Colocated sources and receivers exercise the two overlap-specific C++
+    % kernels. Keep these separate from the general-array case above so a
+    % later C++ refactor cannot accidentally leave an untested path.
+    outputs.beamformingOverlapHomogeneous = beamformingGenArray( ...
+        bf.kMatOverlap, bf.freq, bf.c0, bf.sx, bf.sy, bf.sx, bf.sy, ...
+        bf.gx, bf.gy);
+
+    outputs.beamformingOverlapBackground = beamformingGenArray( ...
+        bf.kMatOverlap, bf.freq, bf.c0, bf.sx, bf.sy, bf.sx, bf.sy, ...
+        bf.gx, bf.gy, bf.backgroundVelocity, bf.gx, bf.gy);
+
     %% BF -> diffraction-tomography filtering
     [outputs.dtHomogeneousVelocity, outputs.dtHomogeneousObject] = bfToDt( ...
         outputs.beamformingHomogeneous, bf.gx, bf.gy, ...
@@ -143,6 +154,15 @@ function inputs = makeInputs()
     phase = 0.17*rIndex + 0.11*sIndex + 0.013*rIndex.*sIndex;
     kMat = amplitude .* exp(1i*phase);
 
+    % Separate deterministic square matrix for the colocated transducer
+    % case. This drives beamformingCpp through its overlap kernels rather
+    % than the general source/receiver kernels.
+    [rOverlap, sOverlap] = ndgrid(1:nSrc, 1:nSrc);
+    overlapAmplitude = 8e-5 * (1 + 0.08*cos(0.27*rOverlap - 0.19*sOverlap));
+    overlapPhase = 0.14*rOverlap + 0.09*sOverlap + ...
+                   0.011*rOverlap.*sOverlap;
+    kMatOverlap = overlapAmplitude .* exp(1i*overlapPhase);
+
     backgroundVelocity = c0 + 25 * exp(-((BGX + 1.5e-3).^2 + ...
                                           (BGY - 1.0e-3).^2) / (4.5e-3)^2);
 
@@ -155,6 +175,7 @@ function inputs = makeInputs()
     inputs.beamforming.gx = bfGx;
     inputs.beamforming.gy = bfGy;
     inputs.beamforming.kMat = kMat;
+    inputs.beamforming.kMatOverlap = kMatOverlap;
     inputs.beamforming.backgroundVelocity = backgroundVelocity;
     inputs.beamforming.kLims = [0.25 0.35 1.65 1.85];
 
