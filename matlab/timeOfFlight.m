@@ -89,12 +89,14 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
 
     [R, gradR] = getGrad2nd(s, dpx);
     [F, gradF] = getGrad1st(s, dpx);
+    [TV, gradTV] = getGradTotVar(s);
 
     resMat(~isfinite(resMat)) = 0;
-    costFn = sum(sum(resMat.^2)) + R * eps2 + F * eps;
+    costFn = sum(sum(resMat.^2)) ...
+        + R * eps2 + F * eps + TV * epsTV;
 
     grad = rayProject(dist, dpx, centre, sources, receivers, -resMat, ds) ...
-        + gradR * eps2 + gradF * eps;
+        + gradR * eps2 + gradF * eps + gradTV * epsTV;
 
     descDir = zeros(size(s));
 
@@ -103,10 +105,6 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
     alpha = 0.15;
 
     disp(costFn)
-
-    % The historical implementation carries the accepted/reduced step
-    % length between inversion iterations. Preserve that behaviour here.
-    t = 1;
 
     for itCnt = 1:nIts
         disp(itCnt)
@@ -124,14 +122,21 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
         descDir = -grad * gradFact + gamma * descDir;
         mu = sum(sum(descDir .* grad));
 
+        % Start each backtracking search from the full trial step. A step
+        % reduced in one inversion iteration should not permanently limit
+        % all later iterations.
+        t = 1;
         lineSearchCnt = 0;
+        accepted = false;
         while true
             lineSearchCnt = lineSearchCnt + 1;
             sTest = s + descDir * t;
             sTest(sTest < 0) = 1 ./ c0;
 
-            dist = eikonalField(sTest, dpx, centre, sources);
-            tMatTest = sampleTravelTimes(dist, gx, gy, receivers);
+            % Keep the trial travel-time field separate from the accepted
+            % field. If the line search fails, dist must continue to match s.
+            distTest = eikonalField(sTest, dpx, centre, sources);
+            tMatTest = sampleTravelTimes(distTest, gx, gy, receivers);
 
             resMatTest = tMat - (tMatTest - tMatInc);
             resMatTest(~isfinite(resMatTest)) = 0;
@@ -145,28 +150,31 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
 
             fprintf('\t%d, %g\n', lineSearchCnt, costFnTest)
             if costFnTest < costFn + alpha * t * mu
+                accepted = true;
                 break
             end
 
             if lineSearchCnt > 5
-                % Stuck in a rut: reset the search direction to the
-                % gradient and retain the current model.
-                descDir = -grad * gradFact;
-                costFnTest = costFn;
-                resMatTest = resMat;
-                sTest = s;
                 break
             end
 
             t = t * beta;
         end
 
-        costFn = costFnTest;
-        disp(costFn)
-        resMat = resMatTest;
-        s = sTest;
+        if accepted
+            costFn = costFnTest;
+            resMat = resMatTest;
+            s = sTest;
+            dist = distTest;
+        else
+            % No tested step satisfied the Armijo condition. Retain the
+            % current model and restart the conjugate-gradient direction.
+            descDir = zeros(size(descDir));
+        end
 
-        costMean = sum(abs(resMatTest(:))) ./ nSrc ./ nRec %#ok<NASGU,NOPRT>
+        disp(costFn)
+
+        costMean = sum(abs(resMat(:))) ./ nSrc ./ nRec %#ok<NASGU,NOPRT>
 
         if itCnt == nIts
             break
