@@ -1,26 +1,28 @@
-function [ costFn, grad ] = getGrad1st( field, dx )
-%getGrad1st - calculate least squares cost function and its gradient for smoothing 1st order spatial derivatives of a field. Used in image regularisation.
+function [costFn, grad] = getGrad1st(field, dx)
+%GETGRAD1ST First-derivative quadratic regularisation and gradient.
 %
-%[ costFn, grad ] = getGrad1st( field, dx )
+% [costFn, grad] = getGrad1st(field, dx)
 %
-%field - the field to differentiate
-%dx - grid spacing
-%costFn - the cost function
-%grad - the gradient
+% The field uses x as its first dimension and y as its second. Forward
+% differences are used wherever the neighbouring node exists.
 %
 % Written by P. Huthwaite, September 2011
-    [npx, npy] = size(field);
-    
-    [ dfdx, dfdy ] = derivativeCalcs1st( field, dx );
+% Boundary-gradient handling corrected August 2026.
 
-    costFn = sum(sum(dfdx(1:end-1,:).^2)) + sum(sum(dfdy(:,1:end-1).^2));
-    
-    grad = zeros(npx,npy);
-    for xCnt = 2:npx
-        for yCnt = 2:npy
-            grad(xCnt, yCnt) = -(2*dfdx(xCnt-1,yCnt)*-1/dx + 2*dfdx(xCnt,yCnt)*1/dx ...
-               + 2*dfdy(xCnt,yCnt-1)*-1/dx + 2*dfdy(xCnt,yCnt)*1/dx);
-        end
-    end
+    [dfdx, dfdy] = derivativeCalcs1st(field, dx);
+
+    xDiff = dfdx(1:end-1, :);
+    yDiff = dfdy(:, 1:end-1);
+
+    costFn = sum(xDiff(:).^2) + sum(yDiff(:).^2);
+
+    grad = zeros(size(field));
+
+    % Adjoint of the forward x-difference operator.
+    grad(1:end-1, :) = grad(1:end-1, :) - 2 * xDiff / dx;
+    grad(2:end, :) = grad(2:end, :) + 2 * xDiff / dx;
+
+    % Adjoint of the forward y-difference operator.
+    grad(:, 1:end-1) = grad(:, 1:end-1) - 2 * yDiff / dx;
+    grad(:, 2:end) = grad(:, 2:end) + 2 * yDiff / dx;
 end
-

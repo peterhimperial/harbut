@@ -1,38 +1,32 @@
-function [ costFn, grad ] = getGradTotVar( field )
-%getGrad1st - calculate least squares cost function and its gradient for smoothing 1st order spatial derivatives of a field. Used in image regularisation.
+function [costFn, grad] = getGradTotVar(field)
+%GETGRADTOTVAR Total-variation regularisation and gradient.
 %
-%[ costFn, grad ] = getGradTotVar( field )
+% [costFn, grad] = getGradTotVar(field)
 %
-%field - the field to differentiate
-%costFn - the cost function
-%grad - the gradient
+% This preserves the historical one-sided TV definition: each node from
+% (2,2) onwards is compared with its neighbour in -x and -y. The returned
+% gradient is the exact discrete gradient of that cost, including boundary
+% contributions.
 %
 % Written by P. Huthwaite, September 2011
+% Boundary-gradient handling corrected August 2026.
 
-    [npx, npy] = size(field);
-    field0 = field(1,1);
-    isBg = double(field == field0);
-    
-    
-    g = zeros(npx,npy);
-    g(2:npx,2:npy) = (field(2:npx,2:npy) - field(1:npx-1,2:npy)).^2 +...
-        (field(2:npx,2:npy) - field(2:npx,1:npy-1)).^2;
-    
-    costFn = sum(sum( sqrt(g) ));
+    dxBack = field(2:end, 2:end) - field(1:end-1, 2:end);
+    dyBack = field(2:end, 2:end) - field(2:end, 1:end-1);
 
-    grad = zeros(npx,npy);
-    for xCnt = 2:npx-1
-        for yCnt = 2:npy-1
-            if g(xCnt,yCnt) ~= 0 
-                grad(xCnt, yCnt) = grad(xCnt,yCnt) + g(xCnt,yCnt) ^ (-1/2) * (2*field(xCnt,yCnt) - field(xCnt-1,yCnt) - field(xCnt,yCnt-1));
-            end
-            if g(xCnt+1,yCnt) ~= 0 
-                grad(xCnt, yCnt) = grad(xCnt, yCnt) + g(xCnt+1,yCnt) ^ (-1/2)* -(field(xCnt+1,yCnt) - field(xCnt,yCnt));
-            end
-            if g(xCnt,yCnt+1) ~= 0
-                grad(xCnt, yCnt) = grad(xCnt, yCnt) + g(xCnt,yCnt+1) ^ (-1/2)* -(field(xCnt,yCnt+1) - field(xCnt,yCnt));
-            end
-        end
-    end
+    magnitude = sqrt(dxBack.^2 + dyBack.^2);
+    costFn = sum(magnitude(:));
+
+    xWeight = zeros(size(magnitude));
+    yWeight = zeros(size(magnitude));
+    nonzero = magnitude > 0;
+
+    xWeight(nonzero) = dxBack(nonzero) ./ magnitude(nonzero);
+    yWeight(nonzero) = dyBack(nonzero) ./ magnitude(nonzero);
+
+    grad = zeros(size(field));
+
+    grad(2:end, 2:end) = grad(2:end, 2:end) + xWeight + yWeight;
+    grad(1:end-1, 2:end) = grad(1:end-1, 2:end) - xWeight;
+    grad(2:end, 1:end-1) = grad(2:end, 1:end-1) - yWeight;
 end
-
