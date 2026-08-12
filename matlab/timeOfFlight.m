@@ -23,6 +23,7 @@ function [ tftVel ] = timeOfFlight( tMat, c0, sx, sy, rx, ry, gx, gy, nIts, grad
 % Written by P. Huthwaite, June 2011
 % Regularisation added September 2011 (PH)
 
+    requireEikonalSolver(true);
 
     doImg = 1;
     
@@ -31,6 +32,9 @@ function [ tftVel ] = timeOfFlight( tMat, c0, sx, sy, rx, ry, gx, gy, nIts, grad
     dpx = gx(2)-gx(1);
     cpx = mean(gx);
     cpy = mean(gy);
+    centre = [cpx cpy];
+    sources = [sx(:) sy(:)];
+    receivers = [rx(:) ry(:)];
     
 %     mpy = round((npy+1)/2);
 
@@ -43,7 +47,7 @@ function [ tftVel ] = timeOfFlight( tMat, c0, sx, sy, rx, ry, gx, gy, nIts, grad
     s = 1./tftVel;
 
     %get distortion for inc field
-    dist = eikonalField(s,1./c0,dpx,cpx,cpy,sx, sy);
+    dist = eikonalField(s,dpx,centre,sources);
 
     nSrc = length(sx);
     nRec = length(rx);
@@ -64,7 +68,7 @@ function [ tftVel ] = timeOfFlight( tMat, c0, sx, sy, rx, ry, gx, gy, nIts, grad
         [GX, GY] = ndgrid(gx,gy);
         tftVel = interp2(bgGy, bgGx, bgC,GY,GX,'*linear',c0);
         s = 1./tftVel;
-        dist = eikonalField(s,1./c0,dpx,cpx,cpy,sx, sy);
+        dist = eikonalField(s,dpx,centre,sources);
         
         tMatTest = zeros(size(tMat));
         for cnt = 1:nSrc
@@ -81,7 +85,7 @@ function [ tftVel ] = timeOfFlight( tMat, c0, sx, sy, rx, ry, gx, gy, nIts, grad
         
     costFn = sum(sum(resMat.^2)) + R*eps2 + F*eps;
     
-    grad = rayProject(dist, dpx, cpx, cpy, ds, sx, sy, rx, ry, -resMat) + gradR*eps2 + gradF*eps;
+    grad = rayProject(dist,dpx,centre,sources,receivers,-resMat,ds) + gradR*eps2 + gradF*eps;
     
 %     grad(:,mpy) = 0;
     
@@ -138,7 +142,7 @@ function [ tftVel ] = timeOfFlight( tMat, c0, sx, sy, rx, ry, gx, gy, nIts, grad
                 %break
             end
 
-            dist = eikonalField(sTest,1./c0,dpx,cpx,cpy,sx,sy);
+            dist = eikonalField(sTest,dpx,centre,sources);
 
             %interpolate arrival times at transducer locations from field 
             tMatTest = zeros(size(tMat));
@@ -196,7 +200,7 @@ function [ tftVel ] = timeOfFlight( tMat, c0, sx, sy, rx, ry, gx, gy, nIts, grad
 %             gradR(:,gy<-0.04) = 0;
 %         end
         
-        grad = rayProject(dist, dpx, cpx, cpy, ds, sx, sy, rx, ry, -resMat) + gradR*eps2 + gradF*eps + gradTV*epsTV;
+        grad = rayProject(dist,dpx,centre,sources,receivers,-resMat,ds) + gradR*eps2 + gradF*eps + gradTV*epsTV;
         
         
 %         grad(:,mpy) = 0;

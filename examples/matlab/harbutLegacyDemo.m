@@ -74,8 +74,8 @@ glx = ((1:nlx)-(nlx+1)/2)*dlx+clx;
 gly = ((1:nly)-(nly+1)/2)*dlx+cly;
 
 
-%NOTE: need to generate mex files for eikonalField and rayProject before
-%this:
+%NOTE: the matlab directory from the separate eikonal_solver repository
+%must be on the MATLAB path before running TFT/HARBUT:
 brt = timeOfFlight(tMat,c0,sx,sy,rx,ry,glx,gly,30,2,0,0,0);
 
 figure

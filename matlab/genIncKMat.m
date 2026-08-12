@@ -33,11 +33,16 @@ function [ kMat ] = genIncKMat( sx, sy, rx, ry, c0, freq, bgC, gx, gy )
     if nargin == 6 
         kMat = kMat0;
     elseif nargin == 9
+        requireEikonalSolver(false);
+
         dpx = gx(2)-gx(1);
         cpx = mean(gx);
         cpy = mean(gy);
+        centre = [cpx cpy];
+        sources = [sx(:) sy(:)];
         
-        dist = eikonalField(1./bgC,1./c0,dpx,cpx,cpy,sx,sy) - eikonalField(1./c0*ones(size(bgC)),1./c0,dpx,cpx,cpy,sx,sy);
+        dist = eikonalField(1./bgC,dpx,centre,sources) - ...
+               eikonalField(1./c0*ones(size(bgC)),dpx,centre,sources);
         
         %interpolate
         tArr = zeros(nRec,nSrc);

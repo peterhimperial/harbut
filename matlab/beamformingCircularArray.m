@@ -52,6 +52,7 @@ function [ img ] = beamformingCircularArray( kMat, freq, c0, tx, ty, gx, gy, bgC
         end
         close(hwt)
     elseif nargin == 10
+        requireEikonalSolver(false);
    
         %interpolate background
         [GX, GY] = ndgrid(gx,gy);
@@ -62,7 +63,10 @@ function [ img ] = beamformingCircularArray( kMat, freq, c0, tx, ty, gx, gy, bgC
         cpx = mean(gx);
         cpy = mean(gy);
         omega = 2*pi*freq;
-        distS = eikonalField(1./bgResamp,1./c0,dpx,cpx,cpy,tx,ty) - eikonalField(1./c0*ones(size(bgResamp)),1./c0,dpx,cpx,cpy,tx,ty);
+        centre = [cpx cpy];
+        sources = [tx(:) ty(:)];
+        distS = eikonalField(1./bgResamp,dpx,centre,sources) - ...
+                eikonalField(1./c0*ones(size(bgResamp)),dpx,centre,sources);
         pS = exp(-1i*omega*distS);
         clear distS
 

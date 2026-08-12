@@ -131,6 +131,8 @@ function [ img ] = beamformingGenArray( kMat, freq, c0, sx, sy, rx, ry,  gx, gy,
             img = beamformingCpp(kMat, freq, c0, sx, sy, rx, ry, npx, npy, dpx, cpx, cpy, [], 0);
             return
         elseif nargin == 12
+            requireEikonalSolver(false);
+
             %interpolate background
             [GX, GY] = ndgrid(gx,gy);
             bgResamp = interp2(bgGy, bgGx, bgC,GY,GX,'*linear',c0);
@@ -141,6 +143,9 @@ function [ img ] = beamformingGenArray( kMat, freq, c0, sx, sy, rx, ry,  gx, gy,
             dpx = gx(2)-gx(1);
             cpx = mean(gx);
             cpy = mean(gy);
+            centre = [cpx cpy];
+            sources = [sx(:) sy(:)];
+            receivers = [rx(:) ry(:)];
             
             %check if they overlap
             lambda = c0/freq;
@@ -156,13 +161,15 @@ function [ img ] = beamformingGenArray( kMat, freq, c0, sx, sy, rx, ry,  gx, gy,
                 drawnow
 
                 %omega = 2*pi*freq;
-                distS = eikonalField(1./bgResamp,1./c0,dpx,cpx,cpy,sx,sy) - eikonalField(1./c0*ones(size(bgResamp)),1./c0,dpx,cpx,cpy,sx,sy);
+                distS = eikonalField(1./bgResamp,dpx,centre,sources) - ...
+                        eikonalField(1./c0*ones(size(bgResamp)),dpx,centre,sources);
                 %pS = exp(-1i*omega*distS);
                 %clear distS
 
                 disp('Generating receiver distortion fields...')
                 drawnow
-                distR = eikonalField(1./bgResamp,1./c0,dpx,cpx,cpy,rx,ry) - eikonalField(1./c0*ones(size(bgResamp)),1./c0,dpx,cpx,cpy,rx,ry);
+                distR = eikonalField(1./bgResamp,dpx,centre,receivers) - ...
+                        eikonalField(1./c0*ones(size(bgResamp)),dpx,centre,receivers);
                 %pR = exp(-1i*omega*distR);
                 %clear distR
 
@@ -174,8 +181,8 @@ function [ img ] = beamformingGenArray( kMat, freq, c0, sx, sy, rx, ry,  gx, gy,
             else
                 disp('Generating distortion fields...')
                 drawnow
-                dist = eikonalField(1./bgResamp,1./c0,dpx,cpx,cpy,sx,sy) - eikonalField(1./c0*ones(size(bgResamp)),1./c0,dpx,cpx,cpy,sx,sy);
-                %dist = eikonalFieldFast(1./bgResamp,1./c0,dpx,cpx,cpy,sx,sy,5) - eikonalFieldFast(1./c0*ones(size(bgResamp)),1./c0,dpx,cpx,cpy,sx,sy,5);
+                dist = eikonalField(1./bgResamp,dpx,centre,sources) - ...
+                       eikonalField(1./c0*ones(size(bgResamp)),dpx,centre,sources);
 
                 disp('Performing BF...')
                 drawnow
@@ -371,6 +378,7 @@ function [ img ] = beamformingGenArray( kMat, freq, c0, sx, sy, rx, ry,  gx, gy,
         end
         close(hwt)
     elseif nargin == 12
+        requireEikonalSolver(false);
         %we have a background
         
         %interpolate background
@@ -381,12 +389,17 @@ function [ img ] = beamformingGenArray( kMat, freq, c0, sx, sy, rx, ry,  gx, gy,
         dpx = gx(2)-gx(1);
         cpx = mean(gx);
         cpy = mean(gy);
+        centre = [cpx cpy];
+        sources = [sx(:) sy(:)];
+        receivers = [rx(:) ry(:)];
         omega = 2*pi*freq;
-        distS = eikonalField(1./bgResamp,1./c0,dpx,cpx,cpy,sx,sy) - eikonalField(1./c0*ones(size(bgResamp)),1./c0,dpx,cpx,cpy,sx,sy);
+        distS = eikonalField(1./bgResamp,dpx,centre,sources) - ...
+                        eikonalField(1./c0*ones(size(bgResamp)),dpx,centre,sources);
         pS = exp(-1i*omega*distS);
         clear distS
 
-        distR = eikonalField(1./bgResamp,1./c0,dpx,cpx,cpy,rx,ry) - eikonalField(1./c0*ones(size(bgResamp)),1./c0,dpx,cpx,cpy,rx,ry);
+        distR = eikonalField(1./bgResamp,dpx,centre,receivers) - ...
+                        eikonalField(1./c0*ones(size(bgResamp)),dpx,centre,receivers);
         pR = exp(-1i*omega*distR);
         clear distR
         

@@ -4,6 +4,18 @@ This repository contains the MATLAB implementation of HARBUT together with the t
 
 The numerical eikonal solver and ray projector are maintained separately in the `eikonal_solver` repository and are dependencies of the time-of-flight and distorted-wave calculations here. They are deliberately not copied into this repository.
 
+
+## Eikonal solver dependency
+
+The separate `eikonal_solver` repository must be built and its `matlab/` directory added to the MATLAB path. This code uses its current interfaces:
+
+```matlab
+travelTimes = eikonalField(slowness, dx, centre, sources);
+projection = rayProject(travelTimes, dx, centre, sources, receivers, residuals, ds);
+```
+
+Spatial fields are `(nx, ny)`, travel-time fields are `(nx, ny, nSources)`, and source/receiver point arrays are `(n, 2)` with rows `[x y]`.
+
 ## Current baseline
 
 The following files were supplied separately and are treated as the most recent versions at this baseline:
