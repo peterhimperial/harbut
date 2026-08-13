@@ -21,6 +21,7 @@ The suite contains:
 - analytic checks of the BF-to-DT filter, historical DC treatment and
   background composition;
 - equivalence checks for the point-array `harbutReconstruct` wrapper;
+- guided-wave material conversion, A0/S0/SH dispersion and bounded thickness mapping;
 - comparison against the frozen end-to-end MATLAB reference.
 
 ## Python
@@ -33,7 +34,8 @@ python -m pytest tests/python -v
 Python tests use the same frozen MATLAB `.mat` fixture to cross-check the shared
 C++ beamformer, NumPy BF-to-DT implementation, HARBUT wrapper, TFT
 regularisation and the full Python TFT inversion. They also cover public input
-validation and beamforming input-order invariance.
+validation, beamforming input-order invariance, and the optional guided-wave
+material/dispersion/mapping layer.
 
 ## C++ core
 

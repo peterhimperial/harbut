@@ -73,3 +73,15 @@ selected regularisation terms. The historical ray projector already contains
 the effective factor of two required by this objective through its transverse
 cosine/Hann deposition normalisation; no additional factor of two is applied
 in the TFT optimiser.
+
+## Guided-wave layer
+
+Guided-wave utilities are optional and do not change the generic HARBUT data
+model. Plate `thickness` means full physical thickness. The Lamb-wave solver
+uses frequency in Hz and thickness in metres; phase and group velocities are in
+m/s.
+
+A TFT group-velocity image is never interpreted automatically as a HARBUT phase-
+velocity background. The guided-wave layer provides explicit group velocity ->
+thickness and thickness -> phase-velocity calculations so that this physical
+model remains visible in research scripts.

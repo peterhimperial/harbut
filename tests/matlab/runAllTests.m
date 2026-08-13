@@ -19,6 +19,9 @@ function stats = runAllTests()
     fprintf('\n=== Beamforming input ordering ===\n');
     stats.beamformingOrdering = diagnoseBeamformingOrdering;
 
+    fprintf('\n=== Guided-wave utilities ===\n');
+    stats.guidedWave = diagnoseGuidedWave;
+
     fprintf('\n=== BF-to-DT filter ===\n');
     stats.bfToDt = diagnoseBfToDt;
 

@@ -141,6 +141,40 @@ The output of `tft_reconstruct` is intentionally not passed automatically to
 
 Runnable maintained examples are in `examples/python/`.
 
+## Optional guided-wave utilities
+
+Plate guided-wave calculations live in the optional `harbut.guided_wave` Python
+submodule and MATLAB `guidedWave` package. The generic HARBUT/TFT implementation
+does not depend on them.
+
+Material properties may be supplied as `E, nu, rho` (the normal examples) or as
+`cl, cs, rho`. The current lightweight solver provides A0 and S0 Rayleigh-Lamb
+phase/group velocities and analytic SH modes (`SH0`, `SH1`, ...).
+
+For guided-wave HARBUT the intended conversion remains explicit:
+
+```text
+group velocity -> thickness -> phase velocity -> HARBUT background
+```
+
+For example in Python:
+
+```python
+from harbut import guided_wave as gw
+
+thickness = gw.thickness_from_group_velocity(
+    group_velocity, 50e3, "A0", [7e-3, 13e-3],
+    E=70e9, nu=0.33, rho=2700,
+)
+phase_velocity, _ = gw.velocities(
+    50e3, thickness, "A0", E=70e9, nu=0.33, rho=2700
+)
+```
+
+The inverse requires explicit thickness bounds and rejects a non-monotonic
+branch rather than silently choosing one. See
+[`docs/GUIDED_WAVE.md`](docs/GUIDED_WAVE.md).
+
 ## Eikonal solver dependency
 
 TFT and background-corrected HARBUT use the separately maintained
