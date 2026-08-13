@@ -1,5 +1,3 @@
-import warnings
-
 import numpy as np
 import pytest
 
@@ -16,9 +14,7 @@ def test_homogeneous_beamforming_matches_matlab_reference(matlab_reference):
     bf = matlab_reference["inputs"].beamforming
     sources = _points(bf.sx, bf.sy)
     receivers = _points(bf.rx, bf.ry)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        image = beamform(bf.kMat, bf.freq, bf.c0, sources, receivers, bf.gx, bf.gy)
+    image = beamform(bf.kMat, bf.freq, bf.c0, sources, receivers, bf.gx, bf.gy)
     np.testing.assert_allclose(image, outputs.beamformingHomogeneous,
                                rtol=0, atol=2e-6)
 
@@ -27,11 +23,9 @@ def test_overlap_beamforming_matches_matlab_reference(matlab_reference):
     outputs = matlab_reference["outputs"]
     bf = matlab_reference["inputs"].beamforming
     transducers = _points(bf.sx, bf.sy)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        image = beamform(
-            bf.kMatOverlap, bf.freq, bf.c0,
-            transducers, transducers, bf.gx, bf.gy)
+    image = beamform(
+        bf.kMatOverlap, bf.freq, bf.c0,
+        transducers, transducers, bf.gx, bf.gy)
     np.testing.assert_allclose(image, outputs.beamformingOverlapHomogeneous,
                                rtol=0, atol=2e-6)
 
@@ -58,12 +52,10 @@ def test_background_beamforming_matches_matlab_reference(matlab_reference):
     bf = matlab_reference["inputs"].beamforming
     sources = _points(bf.sx, bf.sy)
     receivers = _points(bf.rx, bf.ry)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        image = beamform(
-            bf.kMat, bf.freq, bf.c0, sources, receivers, bf.gx, bf.gy,
-            background_velocity=bf.backgroundVelocity,
-            background_gx=bf.gx, background_gy=bf.gy)
+    image = beamform(
+        bf.kMat, bf.freq, bf.c0, sources, receivers, bf.gx, bf.gy,
+        background_velocity=bf.backgroundVelocity,
+        background_gx=bf.gx, background_gy=bf.gy)
     np.testing.assert_allclose(image, outputs.beamformingBackground,
                                rtol=0, atol=2e-6)
 
@@ -73,12 +65,32 @@ def test_overlap_background_beamforming_matches_matlab_reference(matlab_referenc
     outputs = matlab_reference["outputs"]
     bf = matlab_reference["inputs"].beamforming
     transducers = _points(bf.sx, bf.sy)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        image = beamform(
-            bf.kMatOverlap, bf.freq, bf.c0,
-            transducers, transducers, bf.gx, bf.gy,
-            background_velocity=bf.backgroundVelocity,
-            background_gx=bf.gx, background_gy=bf.gy)
+    image = beamform(
+        bf.kMatOverlap, bf.freq, bf.c0,
+        transducers, transducers, bf.gx, bf.gy,
+        background_velocity=bf.backgroundVelocity,
+        background_gx=bf.gx, background_gy=bf.gy)
     np.testing.assert_allclose(image, outputs.beamformingOverlapBackground,
                                rtol=0, atol=2e-6)
+
+
+def test_coordinate_permutation_does_not_change_beamforming(matlab_reference):
+    bf = matlab_reference["inputs"].beamforming
+    sources = _points(bf.sx, bf.sy)
+    receivers = _points(bf.rx, bf.ry)
+    baseline = beamform(
+        bf.kMat, bf.freq, bf.c0, sources, receivers, bf.gx, bf.gy
+    )
+
+    source_order = np.array([3, 0, 8, 1, 11, 5, 2, 10, 7, 4, 9, 6])
+    receiver_order = np.array([5, 0, 11, 2, 8, 13, 1, 9, 4, 12, 7, 3, 10, 6])
+    permuted = beamform(
+        bf.kMat[np.ix_(receiver_order, source_order)],
+        bf.freq,
+        bf.c0,
+        sources[source_order],
+        receivers[receiver_order],
+        bf.gx,
+        bf.gy,
+    )
+    np.testing.assert_allclose(permuted, baseline, rtol=0, atol=2e-6)

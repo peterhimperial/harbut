@@ -69,8 +69,8 @@ function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
     % The C++ beamformer estimates each transducer tangent from neighbouring
     % array elements, so both arrays must be ordered consistently around the
     % reconstruction region. Preserve the historical angular ordering.
-    [sx, sy, sourceOrder] = sortArrayAroundCentre(sx, sy, centre, 'sources');
-    [rx, ry, receiverOrder] = sortArrayAroundCentre(rx, ry, centre, 'receivers');
+    [sx, sy, sourceOrder] = sortArrayAroundCentre(sx, sy, centre);
+    [rx, ry, receiverOrder] = sortArrayAroundCentre(rx, ry, centre);
     kMat = kMat(receiverOrder, sourceOrder);
 
     % Missing or invalid measurements carry no contribution to the image.
@@ -161,7 +161,7 @@ function [gx, gy, dx] = validateBeamformingGrid(gx, gy)
 end
 
 
-function [x, y, order] = sortArrayAroundCentre(x, y, centre, label)
+function [x, y, order] = sortArrayAroundCentre(x, y, centre)
     relativePosition = (x - centre(1)) + 1i * (y - centre(2));
     angles = angle(relativePosition ./ relativePosition(1));
 
@@ -170,7 +170,6 @@ function [x, y, order] = sortArrayAroundCentre(x, y, centre, label)
         return
     end
 
-    fprintf('Warning: %s are not in correct order - sorting\n', label);
     [~, order] = sort(angles);
     x = x(order);
     y = y(order);

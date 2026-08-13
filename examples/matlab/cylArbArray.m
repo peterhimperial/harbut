@@ -3,7 +3,7 @@ function [ kMatScat ] = cylArbArray( c0, cCyl, rho0, rhoCyl, attenCyl, radCyl, x
 %
 %   [ kMatScat ] = cylArbArray( c0, cCyl, rho0, rhoCyl, attenCyl, radCyl, xCyl, yCyl, freq, sx, sy, rx, ry, truncateRatio )
 %
-% NOTE: If using a circular array, cylCircArray() is much faster.
+% NOTE: For analytic cylinder DATA GENERATION with a circular array, cylCircArray() is much faster.
 %
 %c0 - background sound speed (m/s)
 %cCyl - cylinder sound speed

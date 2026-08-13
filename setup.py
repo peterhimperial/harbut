@@ -8,6 +8,7 @@ from setuptools import Extension, find_packages, setup
 from setuptools.command.build_ext import build_ext
 
 ROOT = Path(__file__).resolve().parent
+README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def find_eigen() -> str:
@@ -62,6 +63,8 @@ setup(
     name="harbut",
     version="0.1.0",
     description="HARBUT diffraction tomography and bent-ray time-of-flight tomography",
+    long_description=README,
+    long_description_content_type="text/markdown",
     python_requires=">=3.10",
     package_dir={"": "python"},
     packages=find_packages("python"),
@@ -69,4 +72,5 @@ setup(
     extras_require={"test": ["pytest>=7", "scipy>=1.9"]},
     ext_modules=[extension],
     cmdclass={"build_ext": HarbutBuildExt},
+    zip_safe=False,
 )

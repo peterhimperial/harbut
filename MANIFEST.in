@@ -1,0 +1,10 @@
+include README.md
+include BASELINE_PROVENANCE.md
+include pyproject.toml
+include setup.py
+recursive-include python/harbut *.py *.cpp
+recursive-include src *.h *.cpp
+recursive-include matlab *.m *.cpp
+recursive-include examples *.md *.m *.py
+recursive-include docs *.md
+recursive-include tests *.md *.m *.py *.mat

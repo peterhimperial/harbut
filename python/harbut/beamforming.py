@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import warnings
-
 import numpy as np
+
 
 def _validate_grid(gx, gy):
     gx = np.asarray(gx, dtype=float).reshape(-1)
@@ -32,14 +31,12 @@ def _validate_points(points, name):
     return np.ascontiguousarray(points)
 
 
-def _sort_array(points, centre, name):
+def _sort_array(points, centre):
     relative = ((points[:, 0] - centre[0]) +
                 1j * (points[:, 1] - centre[1]))
     angles = np.angle(relative / relative[0])
     if np.all(np.diff(angles) >= 0):
         return points, np.arange(points.shape[0])
-    warnings.warn(f"{name} are not in correct order; sorting", RuntimeWarning,
-                  stacklevel=3)
     order = np.argsort(angles, kind="stable")
     return points[order], order
 
@@ -110,8 +107,8 @@ def beamform(k_mat, freq, c0, sources, receivers, gx, gy, *,
 
     gx, gy, dx = _validate_grid(gx, gy)
     centre = np.array([np.mean(gx), np.mean(gy)])
-    sources, source_order = _sort_array(sources, centre, "sources")
-    receivers, receiver_order = _sort_array(receivers, centre, "receivers")
+    sources, source_order = _sort_array(sources, centre)
+    receivers, receiver_order = _sort_array(receivers, centre)
     k_mat = np.asarray(k_mat[np.ix_(receiver_order, source_order)], dtype=np.complex128)
     k_mat = np.where(np.isfinite(k_mat), k_mat, 0.0)
 

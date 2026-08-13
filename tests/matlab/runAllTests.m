@@ -16,6 +16,9 @@ function stats = runAllTests()
     fprintf('\n=== Beamforming MEX paths ===\n');
     stats.beamforming = diagnoseBeamformingMex;
 
+    fprintf('\n=== Beamforming input ordering ===\n');
+    stats.beamformingOrdering = diagnoseBeamformingOrdering;
+
     fprintf('\n=== BF-to-DT filter ===\n');
     stats.bfToDt = diagnoseBfToDt;
 
