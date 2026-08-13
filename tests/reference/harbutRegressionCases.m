@@ -50,9 +50,8 @@ function [outputs, inputs] = harbutRegressionCases(inputs)
         tMat(1:size(tMat, 1)+1:end) = NaN;
     end
 
-    outputs.tft = timeOfFlight(tMat, tft.c0, ...
-        tft.sx, tft.sy, tft.rx, tft.ry, tft.gx, tft.gy, ...
-        tft.nIts, tft.gradFact, 0, 0, 0);
+    outputs.tft = tftReconstruct(tMat, tft.c0, sources, receivers, ...
+        tft.gx, tft.gy, tft.nIts, tft.gradFact, 0, 0, 0);
     outputs.tftInputTimes = tMat;
 
     %% General-array beamforming case
