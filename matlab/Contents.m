@@ -16,5 +16,6 @@
 % Guided-wave utilities (optional isotropic-plate layer)
 %   guidedWave.velocities                  - A0/S0/SHn phase and group velocity.
 %   guidedWave.thicknessFromGroupVelocity  - Bounded group-velocity to thickness map.
+%   guidedWave.thicknessFromPhaseVelocity  - Bounded phase-velocity to thickness map.
 %   guidedWave.elasticWaveSpeeds           - E/nu/rho to cl/cs conversion/validation.
 %   guidedWave.elasticConstants            - cl/cs/rho to E/nu conversion.

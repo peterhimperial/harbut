@@ -1,12 +1,13 @@
 function result = guidedWaveBackgroundExample(doPlot)
-%GUIDEDWAVEBACKGROUNDEXAMPLE Map A0 group velocity to a HARBUT background.
+%GUIDEDWAVEBACKGROUNDEXAMPLE Demonstrate A0 velocity/thickness mappings.
 %
 % result = guidedWaveBackgroundExample()
 % result = guidedWaveBackgroundExample(false)
 %
-% This demonstrates the explicit guided-wave step that may sit between TFT
-% and HARBUT: group velocity -> thickness -> phase velocity. It does not run
-% HARBUT itself and nothing in harbutReconstruct calls these mappings.
+% This demonstrates group velocity -> thickness -> phase velocity for a
+% TFT/HARBUT workflow and phase velocity -> thickness for an FWI-style result.
+% It does not run HARBUT itself and nothing in harbutReconstruct calls these
+% mappings.
 
     if nargin < 1
         doPlot = true;
@@ -34,10 +35,16 @@ function result = guidedWaveBackgroundExample(doPlot)
     [harbutPhaseVelocity, ~] = guidedWave.velocities( ...
         frequency, recoveredThickness, 'A0', 'E', E, 'nu', nu, 'rho', rho);
 
+    % The inverse phase mapping is useful after an acoustic FWI reconstruction.
+    thicknessFromPhase = guidedWave.thicknessFromPhaseVelocity( ...
+        harbutPhaseVelocity, frequency, 'A0', [7e-3 11e-3], ...
+        'E', E, 'nu', nu, 'rho', rho);
+
     result.trueThickness = trueThickness;
     result.groupVelocity = measuredGroupVelocity;
     result.thickness = recoveredThickness;
     result.phaseVelocity = harbutPhaseVelocity;
+    result.thicknessFromPhase = thicknessFromPhase;
     result.gx = gx;
     result.gy = gy;
 

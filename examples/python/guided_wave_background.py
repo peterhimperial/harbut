@@ -1,4 +1,4 @@
-"""Map an A0 group-velocity field to thickness and HARBUT phase velocity."""
+"""Demonstrate A0 group/phase velocity and thickness mappings."""
 
 from __future__ import annotations
 
@@ -30,13 +30,24 @@ def main():
         frequency, recovered_thickness, "A0", **material
     )
 
+    # The inverse phase mapping is useful after an acoustic FWI reconstruction.
+    thickness_from_phase = gw.thickness_from_phase_velocity(
+        harbut_phase_velocity,
+        frequency,
+        "A0",
+        [7e-3, 11e-3],
+        **material,
+    )
+
     print("thickness range (mm):", 1e3*np.nanmin(recovered_thickness),
           1e3*np.nanmax(recovered_thickness))
     print("A0 phase-velocity range (m/s):", np.nanmin(harbut_phase_velocity),
           np.nanmax(harbut_phase_velocity))
-    print("max thickness round-trip error (um):",
+    print("group-velocity thickness round-trip error (um):",
           1e6*np.nanmax(np.abs(recovered_thickness-true_thickness)))
-    return recovered_thickness, harbut_phase_velocity
+    print("phase-velocity thickness round-trip error (um):",
+          1e6*np.nanmax(np.abs(thickness_from_phase-recovered_thickness)))
+    return recovered_thickness, harbut_phase_velocity, thickness_from_phase
 
 
 if __name__ == "__main__":

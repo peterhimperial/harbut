@@ -65,10 +65,11 @@ def test_sh_modes_and_cutoff():
     assert np.isnan(cg_below)
 
 
-def test_group_velocity_to_thickness_round_trip():
+def test_velocity_to_thickness_round_trips():
     true_thickness = np.array([8, 9, 10, 11, 12], dtype=float) * 1e-3
-    _, group_velocity = gw.velocities(50e3, true_thickness, "A0", **MATERIAL)
-    recovered = gw.thickness_from_group_velocity(
+    phase_velocity, group_velocity = gw.velocities(50e3, true_thickness, "A0", **MATERIAL)
+
+    recovered_from_group = gw.thickness_from_group_velocity(
         group_velocity,
         50e3,
         "A0",
@@ -76,11 +77,50 @@ def test_group_velocity_to_thickness_round_trip():
         n_samples=121,
         **MATERIAL,
     )
-    np.testing.assert_allclose(recovered, true_thickness, rtol=0, atol=2e-8)
+    recovered_from_phase = gw.thickness_from_phase_velocity(
+        phase_velocity,
+        50e3,
+        "A0",
+        [7e-3, 13e-3],
+        n_samples=121,
+        **MATERIAL,
+    )
+    np.testing.assert_allclose(recovered_from_group, true_thickness, rtol=0, atol=2e-8)
+    np.testing.assert_allclose(recovered_from_phase, true_thickness, rtol=0, atol=2e-8)
 
-    phase_velocity, _ = gw.velocities(50e3, recovered, "A0", **MATERIAL)
-    assert phase_velocity.shape == true_thickness.shape
-    assert np.all(np.isfinite(phase_velocity))
+    scalar = gw.thickness_from_phase_velocity(
+        float(phase_velocity[2]), 50e3, "A0", [7e-3, 13e-3], n_samples=121, **MATERIAL
+    )
+    assert isinstance(scalar, float)
+    np.testing.assert_allclose(scalar, true_thickness[2], rtol=0, atol=2e-8)
+
+
+def test_velocity_to_thickness_nan_range_and_clip_behaviour():
+    bounds = [7e-3, 13e-3]
+    phase_endpoints, group_endpoints = gw.velocities(50e3, bounds, "A0", **MATERIAL)
+
+    for inverse, endpoints in [
+        (gw.thickness_from_phase_velocity, phase_endpoints),
+        (gw.thickness_from_group_velocity, group_endpoints),
+    ]:
+        low_velocity = np.min(endpoints) - 100.0
+        high_velocity = np.max(endpoints) + 100.0
+        target = np.array([[np.mean(endpoints), np.nan], [low_velocity, high_velocity]])
+
+        mapped = inverse(target, 50e3, "A0", bounds, n_samples=121, **MATERIAL)
+        assert mapped.shape == target.shape
+        assert np.isnan(mapped[0, 1])
+        assert np.isnan(mapped[1, 0])
+        assert np.isnan(mapped[1, 1])
+
+        clipped = inverse(
+            target, 50e3, "A0", bounds, n_samples=121, clip=True, **MATERIAL
+        )
+        assert clipped.shape == target.shape
+        assert np.isnan(clipped[0, 1])
+        np.testing.assert_allclose(
+            np.sort(clipped[1]), np.asarray(bounds), rtol=0, atol=1e-15
+        )
 
 
 def test_group_velocity_mapping_rejects_ambiguous_branch():
@@ -89,6 +129,19 @@ def test_group_velocity_mapping_rejects_ambiguous_branch():
             3000.0,
             100e3,
             "A0",
+            [5e-3, 30e-3],
+            n_samples=101,
+            **MATERIAL,
+        )
+
+
+def test_phase_velocity_mapping_rejects_constant_branch():
+    _, cs = gw.elastic_wave_speeds(**MATERIAL)
+    with pytest.raises(ValueError, match="effectively constant"):
+        gw.thickness_from_phase_velocity(
+            cs,
+            50e3,
+            "SH0",
             [5e-3, 30e-3],
             n_samples=101,
             **MATERIAL,

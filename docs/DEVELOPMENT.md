@@ -80,5 +80,6 @@ updated merely to make a refactor pass.
 
 The optional guided-wave functions are pure MATLAB/NumPy code and add no build
 dependency. Their tests cover material conversion, A0/S0 Rayleigh-Lamb reference
-values, low-frequency limits, analytic SH cutoffs and group-velocity/thickness
-round trips. Higher-order Lamb modes are not currently part of this solver.
+values, low-frequency limits, analytic SH cutoffs and both phase- and
+group-velocity/thickness round trips. Higher-order Lamb modes are not currently
+part of this solver.

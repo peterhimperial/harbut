@@ -5,22 +5,21 @@ BF-to-DT stage and TFT inversion do not depend on it. This keeps the main
 reconstruction usable for acoustic or other equivalent-wave problems while
 providing the conversions needed for plate guided-wave tomography.
 
-The intended guided-wave workflow is explicit:
+The intended guided-wave mappings are explicit:
 
 ```text
-measured / TFT group velocity
-            |
-            v
-       local thickness
-            |
-            v
-phase velocity at the HARBUT frequency
-            |
-            v
-   harbutReconstruct / harbut.reconstruct
+TFT / ray tomography                acoustic FWI
+   group velocity                   phase velocity
+         |                               |
+         v                               v
+     thickness                        thickness
+         |                               |
+         v                               v
+phase velocity for HARBUT       phase velocity at the next
+or another frequency             inversion frequency
 ```
 
-No HARBUT function performs this conversion automatically.
+No HARBUT function performs these conversions automatically.
 
 ## Material specification
 
@@ -87,9 +86,13 @@ The Rayleigh-Lamb equations used here are the standard isotropic-plate form,
 for example as written in Pant et al., *Composite Structures* 111 (2014),
 566-579: https://doi.org/10.1016/j.compstruct.2014.01.034
 
-## Group velocity to thickness
+## Velocity to thickness
 
-The inverse mapping is explicit and bounded:
+Both phase and group velocity can be inverted to thickness over an explicitly
+bounded branch. The forward curves always come from `velocities(...)`; there is
+no separate inverse dispersion model.
+
+Group velocity, for example after TFT/ray tomography:
 
 ```python
 thickness = gw.thickness_from_group_velocity(
@@ -105,25 +108,43 @@ phase_velocity, _ = gw.velocities(
 )
 ```
 
-MATLAB:
+Phase velocity, for example after an acoustic FWI reconstruction:
+
+```python
+thickness = gw.thickness_from_phase_velocity(
+    phase_velocity,
+    50e3,
+    "A0",
+    [7e-3, 13e-3],
+    E=70e9, nu=0.33, rho=2700,
+)
+next_phase_velocity, _ = gw.velocities(
+    75e3, thickness, "A0",
+    E=70e9, nu=0.33, rho=2700,
+)
+```
+
+MATLAB provides the corresponding calls:
 
 ```matlab
-thickness = guidedWave.thicknessFromGroupVelocity( ...
+thicknessFromGroup = guidedWave.thicknessFromGroupVelocity( ...
     groupVelocity, 50e3, 'A0', [7e-3 13e-3], ...
     'E', 70e9, 'nu', 0.33, 'rho', 2700);
-[phaseVelocity, ~] = guidedWave.velocities( ...
-    50e3, thickness, 'A0', 'E', 70e9, 'nu', 0.33, 'rho', 2700);
+thicknessFromPhase = guidedWave.thicknessFromPhaseVelocity( ...
+    phaseVelocity, 50e3, 'A0', [7e-3 13e-3], ...
+    'E', 70e9, 'nu', 0.33, 'rho', 2700);
 ```
 
 The supplied thickness interval must select a monotonic part of the chosen
-group-velocity curve. This is intentional: group velocity can be non-monotonic,
-so an unbounded inverse may be ambiguous. If the curve is not monotonic over the
-requested interval the mapping raises an error and the caller must narrow the
-physical thickness range.
+velocity curve. This is intentional: an inverse is ambiguous where the selected
+phase- or group-velocity curve is non-monotonic. The mapping raises an error and
+the caller must narrow the physical thickness range. A velocity curve that is
+effectively constant over the interval is also rejected.
 
-Values outside the tabulated group-velocity range return `NaN` by default.
-`clip=True` in Python or `'clip', true` in MATLAB can be used when clipping to
-the specified physical range is explicitly wanted.
+Scalar or array velocity inputs are accepted and the input shape is preserved.
+NaNs are preserved. Values outside the tabulated velocity range return `NaN` by
+default. `clip=True` in Python or `'clip', true` in MATLAB can be used when
+clipping explicitly to the selected thickness bounds is wanted.
 
 ## Scope
 

@@ -21,7 +21,7 @@ The suite contains:
 - analytic checks of the BF-to-DT filter, historical DC treatment and
   background composition;
 - equivalence checks for the point-array `harbutReconstruct` wrapper;
-- guided-wave material conversion, A0/S0/SH dispersion and bounded thickness mapping;
+- guided-wave material conversion, A0/S0/SH dispersion and bounded phase/group velocity-thickness mappings;
 - comparison against the frozen end-to-end MATLAB reference.
 
 ## Python

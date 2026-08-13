@@ -151,10 +151,11 @@ Material properties may be supplied as `E, nu, rho` (the normal examples) or as
 `cl, cs, rho`. The current lightweight solver provides A0 and S0 Rayleigh-Lamb
 phase/group velocities and analytic SH modes (`SH0`, `SH1`, ...).
 
-For guided-wave HARBUT the intended conversion remains explicit:
+The velocity/thickness conversions remain explicit. Typical uses are:
 
 ```text
-group velocity -> thickness -> phase velocity -> HARBUT background
+TFT group velocity -> thickness -> phase velocity -> HARBUT background
+FWI phase velocity -> thickness -> phase velocity at the next inversion frequency
 ```
 
 For example in Python:
@@ -169,10 +170,15 @@ thickness = gw.thickness_from_group_velocity(
 phase_velocity, _ = gw.velocities(
     50e3, thickness, "A0", E=70e9, nu=0.33, rho=2700
 )
+
+fwi_thickness = gw.thickness_from_phase_velocity(
+    reconstructed_phase_velocity, 50e3, "A0", [7e-3, 13e-3],
+    E=70e9, nu=0.33, rho=2700,
+)
 ```
 
-The inverse requires explicit thickness bounds and rejects a non-monotonic
-branch rather than silently choosing one. See
+Both inverse mappings require explicit thickness bounds and reject a
+non-monotonic branch rather than silently choosing one. See
 [`docs/GUIDED_WAVE.md`](docs/GUIDED_WAVE.md).
 
 ## Eikonal solver dependency

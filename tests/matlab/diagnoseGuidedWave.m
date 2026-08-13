@@ -55,13 +55,26 @@ function stats = diagnoseGuidedWave()
     assert(isnan(cpBelow) && isnan(cgBelow));
 
     trueThickness = (8:12)*1e-3;
-    [~, groupVelocity] = guidedWave.velocities(50e3, trueThickness, 'A0', ...
-        'E', E, 'nu', nu, 'rho', rho);
-    recoveredThickness = guidedWave.thicknessFromGroupVelocity( ...
+    [phaseVelocity, groupVelocity] = guidedWave.velocities( ...
+        50e3, trueThickness, 'A0', 'E', E, 'nu', nu, 'rho', rho);
+    recoveredFromGroup = guidedWave.thicknessFromGroupVelocity( ...
         groupVelocity, 50e3, 'A0', [7e-3 13e-3], ...
         'E', E, 'nu', nu, 'rho', rho, 'nSamples', 121);
-    stats.thicknessError = max(abs(recoveredThickness-trueThickness));
-    assert(stats.thicknessError < 2e-8);
+    recoveredFromPhase = guidedWave.thicknessFromPhaseVelocity( ...
+        phaseVelocity, 50e3, 'A0', [7e-3 13e-3], ...
+        'E', E, 'nu', nu, 'rho', rho, 'nSamples', 121);
+    stats.groupThicknessError = max(abs(recoveredFromGroup-trueThickness));
+    stats.phaseThicknessError = max(abs(recoveredFromPhase-trueThickness));
+    assert(stats.groupThicknessError < 2e-8);
+    assert(stats.phaseThicknessError < 2e-8);
+
+    bounds = [7e-3 13e-3];
+    [phaseEndpoints, groupEndpoints] = guidedWave.velocities( ...
+        50e3, bounds, 'A0', 'E', E, 'nu', nu, 'rho', rho);
+    checkInverseRangeBehaviour(@guidedWave.thicknessFromGroupVelocity, ...
+        groupEndpoints, 50e3, bounds, E, nu, rho);
+    checkInverseRangeBehaviour(@guidedWave.thicknessFromPhaseVelocity, ...
+        phaseEndpoints, 50e3, bounds, E, nu, rho);
 
     caught = false;
     try
@@ -70,11 +83,40 @@ function stats = diagnoseGuidedWave()
     catch err
         caught = strcmp(err.identifier, 'harbut:guidedWave:nonMonotonic');
     end
-    assert(caught, 'Expected non-monotonic thickness inversion to be rejected.');
+    assert(caught, 'Expected non-monotonic group-velocity inversion to be rejected.');
+
+    caught = false;
+    try
+        guidedWave.thicknessFromPhaseVelocity(cs, 50e3, 'SH0', ...
+            [5e-3 30e-3], 'E', E, 'nu', nu, 'rho', rho, 'nSamples', 101);
+    catch err
+        caught = strcmp(err.identifier, 'harbut:guidedWave:constantPhaseVelocity');
+    end
+    assert(caught, 'Expected constant phase-velocity branch to be rejected.');
 
     fprintf('Guided-wave material round-trip error = %.3g\n', stats.materialRelativeError);
     fprintf('A0 @ 50 kHz, 10 mm: cp = %.6f, cg = %.6f m/s\n', cpA0, cgA0);
     fprintf('S0 @ 50 kHz, 10 mm: cp = %.6f, cg = %.6f m/s\n', cpS0, cgS0);
-    fprintf('Thickness mapping max error = %.3g m\n', stats.thicknessError);
+    fprintf('Group-velocity thickness mapping max error = %.3g m\n', stats.groupThicknessError);
+    fprintf('Phase-velocity thickness mapping max error = %.3g m\n', stats.phaseThicknessError);
     fprintf('Guided-wave checks passed.\n');
+end
+
+
+function checkInverseRangeBehaviour(inverseFunction, endpoints, frequency, bounds, E, nu, rho)
+    lowVelocity = min(endpoints)-100;
+    highVelocity = max(endpoints)+100;
+    target = [mean(endpoints) NaN; lowVelocity highVelocity];
+
+    mapped = inverseFunction(target, frequency, 'A0', bounds, ...
+        'E', E, 'nu', nu, 'rho', rho, 'nSamples', 121);
+    assert(isequal(size(mapped), size(target)));
+    assert(isnan(mapped(1,2)));
+    assert(isnan(mapped(2,1)) && isnan(mapped(2,2)));
+
+    clipped = inverseFunction(target, frequency, 'A0', bounds, ...
+        'E', E, 'nu', nu, 'rho', rho, 'nSamples', 121, 'clip', true);
+    assert(isequal(size(clipped), size(target)));
+    assert(isnan(clipped(1,2)));
+    assert(max(abs(sort(clipped(2,:))-bounds)) < 1e-15);
 end
