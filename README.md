@@ -182,6 +182,12 @@ python -m pip install -e '.[test]'
 python -m pytest tests/python -v
 ```
 
+Shared C++ beamforming core (Linux):
+
+```bash
+tests/cpp/run.sh
+```
+
 The tests include finite-difference gradient checks, all four C++ beamforming
 paths, input-order invariance, BF-to-DT analytic checks and cross-language
 comparison against the frozen MATLAB fixture. The frozen reference should not
@@ -199,6 +205,7 @@ examples/        maintained runnable MATLAB/Python examples
 docs/            numerical conventions and development notes
 tests/matlab/    MATLAB numerical/API diagnostics
 tests/python/    Python and cross-language tests
+tests/cpp/       direct shared-core regression test
 tests/reference/ frozen regression fixture and comparator
 ```
 

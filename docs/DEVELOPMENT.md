@@ -35,6 +35,30 @@ python -m pytest tests/python -v
 TFT and background-corrected HARBUT require the separately maintained
 `eikonal_solver` Python package. Homogeneous HARBUT and BF-to-DT do not.
 
+## Shared C++ beamforming core
+
+MATLAB and Python are gateways onto the same entry point in
+`src/beamformingCore.cpp`. The core decides internally whether source and
+receiver arrays are colocated and whether distortion fields are present; the
+gateways only convert their language-specific arrays into the core data model.
+
+A standalone C++ regression test exercises general/colocated and
+homogeneous/distorted calculations, the directional-beam branch and core input
+validation. On Linux with Eigen installed:
+
+```bash
+tests/cpp/run.sh
+```
+
+For a non-standard Eigen location:
+
+```bash
+EIGEN3_INCLUDE_DIR=/path/to/eigen3 tests/cpp/run.sh
+```
+
+The C++ test includes numerical snapshots taken before the single-core refactor.
+It complements, rather than replaces, the MATLAB/Python frozen-reference tests.
+
 ## Source distribution
 
 `MANIFEST.in` explicitly includes the shared C++ core and Python extension

@@ -44,17 +44,20 @@ thickness -> phase velocity for guided waves.
 
 ## Beamforming core
 
-MATLAB and Python call the same C++17/Eigen/OpenMP beamforming core. It contains
-specialised paths for:
+MATLAB and Python call the same C++17/Eigen/OpenMP beamforming core. Both
+gateways construct one `Problem` data model and call one C++ `beamform` entry
+point. The core then selects the appropriate calculation internally for:
 
-- distinct sources and receivers;
-- colocated/overlapping sources and receivers;
-- homogeneous propagation;
-- supplied source/receiver distortion fields.
+- distinct or colocated source/receiver arrays;
+- homogeneous propagation or supplied distortion fields.
+
+This keeps overlap detection, distortion requirements, array-tangent geometry
+and steering generation in one implementation rather than duplicating them in
+each language gateway.
 
 The historical pure-MATLAB circular-array beamformer used a different steering
 model and has been removed from the maintained repository. Circular colocated
-arrays use the specialised overlap path in the shared C++ core.
+arrays use the overlap calculation selected inside the shared C++ core.
 
 ## BF-to-DT filter
 

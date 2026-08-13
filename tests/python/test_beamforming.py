@@ -94,3 +94,39 @@ def test_coordinate_permutation_does_not_change_beamforming(matlab_reference):
         bf.gy,
     )
     np.testing.assert_allclose(permuted, baseline, rtol=0, atol=2e-6)
+
+
+def test_low_level_distortion_dispatch_without_eikonal(matlab_reference):
+    """Exercise distorted core paths without requiring eikonal_solver."""
+    bf = matlab_reference["inputs"].beamforming
+    sources = _points(bf.sx, bf.sy)
+    receivers = _points(bf.rx, bf.ry)
+    dx = bf.gx[1] - bf.gx[0]
+    centre = (np.mean(bf.gx), np.mean(bf.gy))
+
+    source_zero = np.zeros((bf.gx.size, bf.gy.size, sources.shape[0]))
+    receiver_zero = np.zeros((bf.gx.size, bf.gy.size, receivers.shape[0]))
+
+    general_homogeneous = _beamforming.beamform(
+        bf.kMat, bf.freq, bf.c0, sources, receivers,
+        bf.gx.size, bf.gy.size, dx, centre[0], centre[1])
+    general_distorted = _beamforming.beamform(
+        bf.kMat, bf.freq, bf.c0, sources, receivers,
+        bf.gx.size, bf.gy.size, dx, centre[0], centre[1],
+        source_distortion=source_zero, receiver_distortion=receiver_zero)
+    np.testing.assert_array_equal(general_distorted, general_homogeneous)
+
+    overlap_homogeneous = _beamforming.beamform(
+        bf.kMatOverlap, bf.freq, bf.c0, sources, sources,
+        bf.gx.size, bf.gy.size, dx, centre[0], centre[1])
+    overlap_distorted = _beamforming.beamform(
+        bf.kMatOverlap, bf.freq, bf.c0, sources, sources,
+        bf.gx.size, bf.gy.size, dx, centre[0], centre[1],
+        source_distortion=source_zero)
+    np.testing.assert_array_equal(overlap_distorted, overlap_homogeneous)
+
+    with pytest.raises(RuntimeError, match="receiver distortion"):
+        _beamforming.beamform(
+            bf.kMat, bf.freq, bf.c0, sources, receivers,
+            bf.gx.size, bf.gy.size, dx, centre[0], centre[1],
+            source_distortion=source_zero)

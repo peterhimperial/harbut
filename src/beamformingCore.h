@@ -6,6 +6,8 @@
 
 namespace harbut::beamforming {
 
+using Complex = std::complex<float>;
+
 class Error : public std::runtime_error {
 public:
     Error(std::string id, std::string message);
@@ -16,42 +18,46 @@ private:
     std::string id_;
 };
 
-void beamform(std::complex<float>* bfImg,
-              int npx, int npy, float dpx, float cpx, float cpy,
-              int nSrc, int nRec,
-              std::complex<float>* kMat,
-              float freq, float c0,
-              float* sx, float* sy, float* rx, float* ry,
-              int nBeam = -1, float dThetaBeam = 0.0f,
-              std::complex<float>* beamVals = nullptr);
+struct Grid {
+    int nx;
+    int ny;
+    float dx;
+    float centreX;
+    float centreY;
+};
 
-void beamformOverlap(std::complex<float>* bfImg,
-                     int npx, int npy, float dpx, float cpx, float cpy,
-                     int nTrans,
-                     std::complex<float>* kMat,
-                     float freq, float c0,
-                     float* tx, float* ty,
-                     int nBeam = -1, float dThetaBeam = 0.0f,
-                     std::complex<float>* beamVals = nullptr);
+struct ArrayView {
+    int size;
+    const float* x;
+    const float* y;
+};
 
-void beamformDist(std::complex<float>* bfImg,
-                  int npx, int npy, float dpx, float cpx, float cpy,
-                  int nSrc, int nRec,
-                  std::complex<float>* kMat,
-                  float freq, float c0,
-                  float* sx, float* sy, float* rx, float* ry,
-                  float* distS, float* distR,
-                  int nBeam = -1, float dThetaBeam = 0.0f,
-                  std::complex<float>* beamVals = nullptr);
+struct BeamPatternView {
+    int size = 0;
+    float dTheta = 0.0f;
+    const Complex* values = nullptr;
+};
 
-void beamformDistOverlap(std::complex<float>* bfImg,
-                         int npx, int npy, float dpx, float cpx, float cpy,
-                         int nTrans,
-                         std::complex<float>* kMat,
-                         float freq, float c0,
-                         float* tx, float* ty,
-                         float* dist,
-                         int nBeam = -1, float dThetaBeam = 0.0f,
-                         std::complex<float>* beamVals = nullptr);
+struct Problem {
+    Grid grid;
+    ArrayView sources;
+    ArrayView receivers;
+    const Complex* kMatrix;
+    float frequency;
+    float referenceVelocity;
+    const float* sourceDistortion = nullptr;
+    const float* receiverDistortion = nullptr;
+    BeamPatternView beam;
+};
+
+// Run HARBUT beamforming. Spatial output and distortion fields use x-fast
+// storage: x + nx*(y + ny*transducer). kMatrix is receiver-first/source-second
+// and stored column-major as receiver + nReceivers*source.
+//
+// Colocated source/receiver arrays are detected internally and use the
+// specialised overlap path. If distortion is supplied for a non-colocated
+// problem, both sourceDistortion and receiverDistortion are required. For a
+// colocated problem sourceDistortion alone is sufficient.
+void beamform(Complex* image, const Problem& problem);
 
 }  // namespace harbut::beamforming

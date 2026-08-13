@@ -131,24 +131,6 @@ std::vector<float> readDistortion(const mxArray* value,
     return output;
 }
 
-bool arraysOverlap(const std::vector<float>& sx,
-                   const std::vector<float>& sy,
-                   const std::vector<float>& rx,
-                   const std::vector<float>& ry,
-                   float maxError) {
-    if (sx.size() != rx.size()) {
-        return false;
-    }
-
-    for (std::size_t i = 0; i < sx.size(); ++i) {
-        if (std::fabs(sx[i] - rx[i]) > maxError ||
-            std::fabs(sy[i] - ry[i]) > maxError) {
-            return false;
-        }
-    }
-    return true;
-}
-
 void writeOutput(mxArray* output, const std::vector<Complex>& image) {
     double* realPart = mxGetPr(output);
     double* imagPart = mxGetPi(output);
@@ -217,52 +199,32 @@ void mexFunction(int nlhs, mxArray* plhs[],
         std::vector<Complex> image(
             static_cast<std::size_t>(npx) * static_cast<std::size_t>(npy));
 
-        const float lambda = c0 / freq;
-        const float maxError = lambda * 1e-4f;
-        const bool overlap = arraysOverlap(sx, sy, rx, ry, maxError);
-
-        if (nrhs == 14) {
-            if (overlap) {
-                harbut::beamforming::beamformOverlap(
-                    image.data(), npx, npy, dpx, cpx, cpy, nSrc,
-                    kMat.data(), freq, c0, sx.data(), sy.data(),
-                    nBeamValues, dTheta, beamValuesPtr);
-            } else {
-                harbut::beamforming::beamform(
-                    image.data(), npx, npy, dpx, cpx, cpy, nSrc, nRec,
-                    kMat.data(), freq, c0,
-                    sx.data(), sy.data(), rx.data(), ry.data(),
-                    nBeamValues, dTheta, beamValuesPtr);
-            }
-        } else if (overlap) {
-            auto distortion = readDistortion(
-                prhs[14], npx, npy, nSrc,
-                "Distortion field has wrong size.");
-
-            harbut::beamforming::beamformDistOverlap(
-                image.data(), npx, npy, dpx, cpx, cpy, nSrc,
-                kMat.data(), freq, c0, sx.data(), sy.data(),
-                distortion.data(), nBeamValues, dTheta, beamValuesPtr);
-        } else {
-            if (nrhs != 16) {
-                mexErrMsgIdAndTxt("beamformingCpp:invalidNumInputs",
-                                  "16 arguments needed with no transducer overlap.");
-            }
-
-            auto sourceDistortion = readDistortion(
+        std::vector<float> sourceDistortion;
+        std::vector<float> receiverDistortion;
+        if (nrhs >= 15) {
+            sourceDistortion = readDistortion(
                 prhs[14], npx, npy, nSrc,
                 "Source distortion field has wrong size.");
-            auto receiverDistortion = readDistortion(
+        }
+        if (nrhs == 16) {
+            receiverDistortion = readDistortion(
                 prhs[15], npx, npy, nRec,
                 "Receiver distortion field has wrong size.");
-
-            harbut::beamforming::beamformDist(
-                image.data(), npx, npy, dpx, cpx, cpy, nSrc, nRec,
-                kMat.data(), freq, c0,
-                sx.data(), sy.data(), rx.data(), ry.data(),
-                sourceDistortion.data(), receiverDistortion.data(),
-                nBeamValues, dTheta, beamValuesPtr);
         }
+
+        const harbut::beamforming::Problem problem{
+            {npx, npy, dpx, cpx, cpy},
+            {nSrc, sx.data(), sy.data()},
+            {nRec, rx.data(), ry.data()},
+            kMat.data(),
+            freq,
+            c0,
+            sourceDistortion.empty() ? nullptr : sourceDistortion.data(),
+            receiverDistortion.empty() ? nullptr : receiverDistortion.data(),
+            {nBeamValues > 0 ? nBeamValues : 0, dTheta, beamValuesPtr}
+        };
+
+        harbut::beamforming::beamform(image.data(), problem);
 
         if (nlhs == 1) {
             plhs[0] = mxCreateDoubleMatrix(

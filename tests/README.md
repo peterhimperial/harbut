@@ -35,6 +35,18 @@ C++ beamformer, NumPy BF-to-DT implementation, HARBUT wrapper, TFT
 regularisation and the full Python TFT inversion. They also cover public input
 validation and beamforming input-order invariance.
 
+## C++ core
+
+The shared core has a direct regression test independent of MATLAB and Python:
+
+```bash
+tests/cpp/run.sh
+```
+
+It covers general/colocated and homogeneous/distorted execution, directional
+beam handling, numerical snapshots and core-level distortion validation. Set
+`EIGEN3_INCLUDE_DIR` if Eigen is not installed in a standard system location.
+
 Tests requiring propagation are skipped if the separate `eikonal_solver`
 Python package is not installed. The three-iteration MATLAB/Python TFT
 comparison uses a 0.003 m/s absolute tolerance; the current observed maximum

@@ -170,23 +170,6 @@ bool readDistortion(PyObject* value, int nx, int ny, int nTrans,
     return true;
 }
 
-bool arraysOverlap(const std::vector<float>& sx,
-                   const std::vector<float>& sy,
-                   const std::vector<float>& rx,
-                   const std::vector<float>& ry,
-                   float maxError) {
-    if (sx.size() != rx.size()) {
-        return false;
-    }
-    for (std::size_t i = 0; i < sx.size(); ++i) {
-        if (std::fabs(sx[i] - rx[i]) > maxError ||
-            std::fabs(sy[i] - ry[i]) > maxError) {
-            return false;
-        }
-    }
-    return true;
-}
-
 PyObject* makeOutput(const std::vector<Complex>& image, int nx, int ny) {
     npy_intp dimensions[2] = {nx, ny};
     auto* output = reinterpret_cast<PyArrayObject*>(
@@ -277,21 +260,8 @@ PyObject* beamform(PyObject*, PyObject* args, PyObject* kwargs) {
     const float dxFloat = static_cast<float>(dx);
     const float cxFloat = static_cast<float>(cx);
     const float cyFloat = static_cast<float>(cy);
-    const float maxError = (c0Float/freqFloat) * 1e-4f;
-    const bool overlap = arraysOverlap(sx, sy, rx, ry, maxError);
-
     const bool hasSourceDistortion = sourceDistortionObject != Py_None;
     const bool hasReceiverDistortion = receiverDistortionObject != Py_None;
-    if (hasSourceDistortion != hasReceiverDistortion && !overlap) {
-        PyErr_SetString(PyExc_ValueError,
-                        "non-overlapping arrays require both source and receiver distortion fields");
-        return nullptr;
-    }
-    if (!hasSourceDistortion && hasReceiverDistortion && overlap) {
-        PyErr_SetString(PyExc_ValueError,
-                        "overlapping arrays require a source distortion field");
-        return nullptr;
-    }
 
     std::vector<float> sourceDistortion;
     std::vector<float> receiverDistortion;
@@ -300,44 +270,29 @@ PyObject* beamform(PyObject*, PyObject* args, PyObject* kwargs) {
                         "source_distortion", sourceDistortion)) {
         return nullptr;
     }
-    if (!overlap && hasReceiverDistortion &&
+    if (hasReceiverDistortion &&
         !readDistortion(receiverDistortionObject, nx, ny, nRec,
                         "receiver_distortion", receiverDistortion)) {
         return nullptr;
     }
 
     std::vector<Complex> image(static_cast<std::size_t>(nx) * ny);
+    const harbut::beamforming::Problem problem{
+        {nx, ny, dxFloat, cxFloat, cyFloat},
+        {nSrc, sx.data(), sy.data()},
+        {nRec, rx.data(), ry.data()},
+        kMat.data(),
+        freqFloat,
+        c0Float,
+        sourceDistortion.empty() ? nullptr : sourceDistortion.data(),
+        receiverDistortion.empty() ? nullptr : receiverDistortion.data(),
+        {nBeam > 0 ? nBeam : 0, dThetaFloat, beamValuesPtr}
+    };
 
     try {
         PyThreadState* threadState = PyEval_SaveThread();
         try {
-            if (!hasSourceDistortion) {
-                if (overlap) {
-                    harbut::beamforming::beamformOverlap(
-                        image.data(), nx, ny, dxFloat, cxFloat, cyFloat,
-                        nSrc, kMat.data(), freqFloat, c0Float,
-                        sx.data(), sy.data(), nBeam, dThetaFloat, beamValuesPtr);
-                } else {
-                    harbut::beamforming::beamform(
-                        image.data(), nx, ny, dxFloat, cxFloat, cyFloat,
-                        nSrc, nRec, kMat.data(), freqFloat, c0Float,
-                        sx.data(), sy.data(), rx.data(), ry.data(),
-                        nBeam, dThetaFloat, beamValuesPtr);
-                }
-            } else if (overlap) {
-                harbut::beamforming::beamformDistOverlap(
-                    image.data(), nx, ny, dxFloat, cxFloat, cyFloat,
-                    nSrc, kMat.data(), freqFloat, c0Float,
-                    sx.data(), sy.data(), sourceDistortion.data(),
-                    nBeam, dThetaFloat, beamValuesPtr);
-            } else {
-                harbut::beamforming::beamformDist(
-                    image.data(), nx, ny, dxFloat, cxFloat, cyFloat,
-                    nSrc, nRec, kMat.data(), freqFloat, c0Float,
-                    sx.data(), sy.data(), rx.data(), ry.data(),
-                    sourceDistortion.data(), receiverDistortion.data(),
-                    nBeam, dThetaFloat, beamValuesPtr);
-            }
+            harbut::beamforming::beamform(image.data(), problem);
         } catch (...) {
             PyEval_RestoreThread(threadState);
             throw;
