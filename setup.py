@@ -61,7 +61,7 @@ extension = Extension(
 setup(
     name="harbut",
     version="0.1.0",
-    description="HARBUT guided-wave/acoustic diffraction tomography",
+    description="HARBUT diffraction tomography and bent-ray time-of-flight tomography",
     python_requires=">=3.10",
     package_dir={"": "python"},
     packages=find_packages("python"),

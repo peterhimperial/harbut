@@ -29,4 +29,4 @@ python -m pip install -e '.[test]'
 python -m pytest tests/python
 ```
 
-These tests use the same frozen MATLAB `.mat` fixture to cross-check the C++ beamformer, NumPy BF-to-DT implementation and high-level Python HARBUT wrapper.
+These tests use the same frozen MATLAB `.mat` fixture to cross-check the C++ beamformer, NumPy BF-to-DT implementation, high-level Python HARBUT wrapper, TFT regularisation and the full Python TFT inversion. Tests that require propagation are skipped if the separate `eikonal_solver` Python package is not installed. The three-iteration MATLAB/Python TFT comparison uses a 0.003 m/s absolute tolerance; the current observed maximum difference is about 0.002 m/s.

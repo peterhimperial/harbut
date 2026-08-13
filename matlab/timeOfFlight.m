@@ -104,11 +104,8 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
     beta = 0.7;
     alpha = 0.15;
 
-    disp(costFn)
 
     for itCnt = 1:nIts
-        disp(itCnt)
-
         if itCnt > 1
             gammaNum = sum(sum(grad.^2));
             gamma = gammaNum / gammaNumPrev;
@@ -148,7 +145,6 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
             costFnTest = sum(sum(resMatTest.^2)) ...
                 + R * eps2 + F * eps + TV * epsTV;
 
-            fprintf('\t%d, %g\n', lineSearchCnt, costFnTest)
             if costFnTest < costFn + alpha * t * mu
                 accepted = true;
                 break
@@ -172,9 +168,6 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
             descDir = zeros(size(descDir));
         end
 
-        disp(costFn)
-
-        costMean = sum(abs(resMat(:))) ./ nSrc ./ nRec %#ok<NASGU,NOPRT>
 
         if itCnt == nIts
             break

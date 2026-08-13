@@ -104,9 +104,9 @@ examples/matlab/ legacy and example workflows
 
 `beamformingCircularArray.m` and several supporting routines are retained for compatibility with historical workflows, but the general-array C++ path is the maintained HARBUT beamformer.
 
-## Python HARBUT interface
+## Python interface
 
-The HARBUT beamforming and diffraction-tomography stages are also available as a Python package. The compiled extension calls the same `src/beamformingCore.cpp` used by MATLAB; the BF-to-DT filter is implemented with NumPy.
+The Python package provides both HARBUT and bent-ray TFT. The HARBUT compiled extension calls the same `src/beamformingCore.cpp` used by MATLAB; the BF-to-DT filter and TFT optimiser/regularisation are implemented with NumPy. Both TFT and background-corrected HARBUT use the separately maintained `eikonal_solver` Python package.
 
 Install from the repository root with:
 
@@ -143,7 +143,30 @@ velocity, object_function, beamformed = harbut.reconstruct(
 
 Background-corrected beamforming uses the separately installed `eikonal_solver` package. As in MATLAB, HARBUT does not automatically consume a TFT result: any group-velocity/thickness/phase-velocity mapping remains the caller's responsibility.
 
-The stages can also be called separately as `harbut.beamform(...)` and `harbut.bf_to_dt(...)`.
+Python TFT uses the same receiver-first/source-second time matrix and point-array convention as MATLAB:
+
+```python
+tft_velocity = harbut.tft_reconstruct(
+    t_mat, c0, sources, receivers, gx, gy,
+    n_iterations=30, gradient_scale=2.0,
+    tv_weight=0.0, first_weight=0.0, second_weight=0.0,
+)
+```
+
+An externally supplied TFT starting model can be provided explicitly:
+
+```python
+tft_velocity = harbut.tft_reconstruct(
+    t_mat, c0, sources, receivers, gx, gy,
+    n_iterations=30, gradient_scale=2.0,
+    background_velocity=initial_velocity,
+    background_gx=initial_gx, background_gy=initial_gy,
+)
+```
+
+The output of `tft_reconstruct` is intentionally **not** passed automatically to `harbut.reconstruct`. A guided-wave caller can therefore insert the required group-velocity -> thickness -> phase-velocity mapping between the two stages.
+
+The HARBUT stages can also be called separately as `harbut.beamform(...)` and `harbut.bf_to_dt(...)`.
 
 After installing the package with the test dependencies, the Python regression suite is:
 
@@ -152,4 +175,4 @@ python -m pip install -e '.[test]'
 python -m pytest tests/python
 ```
 
-The Python tests compare the NumPy/C++ results directly against the same frozen MATLAB regression fixture used by the MATLAB tests.
+The Python tests compare the NumPy/C++ results directly against the same frozen MATLAB regression fixture used by the MATLAB tests. TFT regularisation is checked both against MATLAB and by finite differences; when `eikonal_solver` is installed, the complete three-iteration Python TFT reconstruction is also compared against the frozen MATLAB TFT image.
