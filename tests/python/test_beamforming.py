@@ -1,0 +1,84 @@
+import warnings
+
+import numpy as np
+import pytest
+
+from harbut import beamform
+from harbut import _beamforming
+
+
+def _points(x, y):
+    return np.column_stack((x, y))
+
+
+def test_homogeneous_beamforming_matches_matlab_reference(matlab_reference):
+    outputs = matlab_reference["outputs"]
+    bf = matlab_reference["inputs"].beamforming
+    sources = _points(bf.sx, bf.sy)
+    receivers = _points(bf.rx, bf.ry)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        image = beamform(bf.kMat, bf.freq, bf.c0, sources, receivers, bf.gx, bf.gy)
+    np.testing.assert_allclose(image, outputs.beamformingHomogeneous,
+                               rtol=0, atol=2e-6)
+
+
+def test_overlap_beamforming_matches_matlab_reference(matlab_reference):
+    outputs = matlab_reference["outputs"]
+    bf = matlab_reference["inputs"].beamforming
+    transducers = _points(bf.sx, bf.sy)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        image = beamform(
+            bf.kMatOverlap, bf.freq, bf.c0,
+            transducers, transducers, bf.gx, bf.gy)
+    np.testing.assert_allclose(image, outputs.beamformingOverlapHomogeneous,
+                               rtol=0, atol=2e-6)
+
+
+def test_unit_beam_pattern_matches_no_beam(matlab_reference):
+    bf = matlab_reference["inputs"].beamforming
+    sources = _points(bf.sx, bf.sy)
+    receivers = _points(bf.rx, bf.ry)
+    dx = bf.gx[1] - bf.gx[0]
+    centre = (np.mean(bf.gx), np.mean(bf.gy))
+    no_beam = _beamforming.beamform(
+        bf.kMat, bf.freq, bf.c0, sources, receivers,
+        bf.gx.size, bf.gy.size, dx, centre[0], centre[1])
+    unit_beam = _beamforming.beamform(
+        bf.kMat, bf.freq, bf.c0, sources, receivers,
+        bf.gx.size, bf.gy.size, dx, centre[0], centre[1],
+        beam_values=np.ones(181, dtype=complex), dtheta=np.pi/360)
+    np.testing.assert_array_equal(unit_beam, no_beam)
+
+
+def test_background_beamforming_matches_matlab_reference(matlab_reference):
+    pytest.importorskip("eikonal_solver")
+    outputs = matlab_reference["outputs"]
+    bf = matlab_reference["inputs"].beamforming
+    sources = _points(bf.sx, bf.sy)
+    receivers = _points(bf.rx, bf.ry)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        image = beamform(
+            bf.kMat, bf.freq, bf.c0, sources, receivers, bf.gx, bf.gy,
+            background_velocity=bf.backgroundVelocity,
+            background_gx=bf.gx, background_gy=bf.gy)
+    np.testing.assert_allclose(image, outputs.beamformingBackground,
+                               rtol=0, atol=2e-6)
+
+
+def test_overlap_background_beamforming_matches_matlab_reference(matlab_reference):
+    pytest.importorskip("eikonal_solver")
+    outputs = matlab_reference["outputs"]
+    bf = matlab_reference["inputs"].beamforming
+    transducers = _points(bf.sx, bf.sy)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        image = beamform(
+            bf.kMatOverlap, bf.freq, bf.c0,
+            transducers, transducers, bf.gx, bf.gy,
+            background_velocity=bf.backgroundVelocity,
+            background_gx=bf.gx, background_gy=bf.gy)
+    np.testing.assert_allclose(image, outputs.beamformingOverlapBackground,
+                               rtol=0, atol=2e-6)

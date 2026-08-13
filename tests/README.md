@@ -19,3 +19,14 @@ The suite contains:
 - comparison against the frozen end-to-end MATLAB regression reference in `tests/reference/`.
 
 The frozen reference should only be regenerated after an intentional numerical change has been independently justified and tested.
+
+## Python tests
+
+After installing the package from the repository root:
+
+```bash
+python -m pip install -e '.[test]'
+python -m pytest tests/python
+```
+
+These tests use the same frozen MATLAB `.mat` fixture to cross-check the C++ beamformer, NumPy BF-to-DT implementation and high-level Python HARBUT wrapper.

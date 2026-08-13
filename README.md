@@ -94,10 +94,62 @@ The regression reference should not be regenerated merely because code has been 
 
 ```text
 matlab/          MATLAB public functions and MEX gateway
+python/harbut/   Python public functions and extension gateway
 src/             language-independent C++ beamforming core
-tests/matlab/    numerical and API diagnostics
+tests/matlab/    MATLAB numerical and API diagnostics
+tests/python/    Python/MATLAB cross-regression tests
 tests/reference/ frozen regression fixture and comparator
 examples/matlab/ legacy and example workflows
 ```
 
 `beamformingCircularArray.m` and several supporting routines are retained for compatibility with historical workflows, but the general-array C++ path is the maintained HARBUT beamformer.
+
+## Python HARBUT interface
+
+The HARBUT beamforming and diffraction-tomography stages are also available as a Python package. The compiled extension calls the same `src/beamformingCore.cpp` used by MATLAB; the BF-to-DT filter is implemented with NumPy.
+
+Install from the repository root with:
+
+```bash
+python -m pip install -e .
+```
+
+Eigen 3 must be installed. On Ubuntu, `libeigen3-dev` provides the normal `/usr/include/eigen3` location; alternatively set `EIGEN3_INCLUDE_DIR`.
+
+The homogeneous HARBUT interface is:
+
+```python
+import harbut
+import numpy as np
+
+sources = np.column_stack((sx, sy))
+receivers = np.column_stack((rx, ry))
+
+velocity, object_function, beamformed = harbut.reconstruct(
+    k_mat, freq, c0, sources, receivers, gx, gy, k_limits
+)
+```
+
+An externally generated background is supplied explicitly:
+
+```python
+velocity, object_function, beamformed = harbut.reconstruct(
+    k_mat, freq, c0, sources, receivers, gx, gy, k_limits,
+    background_velocity=background_velocity,
+    background_gx=background_gx,
+    background_gy=background_gy,
+)
+```
+
+Background-corrected beamforming uses the separately installed `eikonal_solver` package. As in MATLAB, HARBUT does not automatically consume a TFT result: any group-velocity/thickness/phase-velocity mapping remains the caller's responsibility.
+
+The stages can also be called separately as `harbut.beamform(...)` and `harbut.bf_to_dt(...)`.
+
+After installing the package with the test dependencies, the Python regression suite is:
+
+```bash
+python -m pip install -e '.[test]'
+python -m pytest tests/python
+```
+
+The Python tests compare the NumPy/C++ results directly against the same frozen MATLAB regression fixture used by the MATLAB tests.
