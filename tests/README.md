@@ -54,5 +54,9 @@ Python package is not installed. The three-iteration MATLAB/Python TFT
 comparison uses a 0.003 m/s absolute tolerance; the current observed maximum
 difference is about 0.002 m/s.
 
+Small dependency-boundary tests additionally force eikonal lookup to fail
+without uninstalling it. They verify that homogeneous reconstruction remains
+available and that explicit TFT/background-corrected calls fail clearly.
+
 The frozen reference should only be regenerated after an intentional numerical
 change has been independently justified and tested.

@@ -15,6 +15,44 @@ Spatial arrays are x-first throughout. Point arrays contain `[x y]` rows and
 measurement matrices are receiver-first/source-second. See
 [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) for the complete data convention.
 
+## Installation and eikonal capability
+
+HARBUT has no mandatory dependency on `eikonal_solver`. Installing HARBUT
+builds only HARBUT's beamforming extension. With HARBUT alone, homogeneous
+beamforming and diffraction tomography are fully supported:
+
+```bash
+python -m pip install -e .
+```
+
+The separately maintained `eikonal_solver` repository is required only for:
+
+- bent-ray/time-of-flight tomography (TFT);
+- beamforming through a spatially varying background;
+- iterative HARBUT workflows whose later passes use reconstructed backgrounds.
+
+Install the Python eikonal repository separately when those capabilities are
+needed, for example with `python -m pip install -e /path/to/eikonal_solver`.
+It is deliberately not a normal HARBUT dependency or a Git-based package
+extra. Importing `harbut` and running homogeneous reconstruction do not import
+it.
+
+Without eikonal, HARBUT is limited to one homogeneous DT pass. The current
+public API exposes that pass as `harbut.reconstruct`; it does not contain a
+separate iterative HARBUT orchestrator. Explicit TFT and background-corrected
+calls report a dependency error rather than silently changing the calculation.
+
+For MATLAB, add only HARBUT's `matlab/` directory and build its own MEX file:
+
+```matlab
+addpath('/path/to/harbut/matlab')
+harbut.buildMex
+```
+
+For TFT or background-corrected propagation, separately run
+`eikonal.buildMex` in the `eikonal_solver` repository and add that repository's
+`matlab/` directory to the MATLAB path. `harbut.buildMex` never builds eikonal.
+
 ## Supported numerical path
 
 The maintained beamformer is `harbut.beamform` in MATLAB and Python. Both call
@@ -82,12 +120,6 @@ analytic cylinder data set, obtains a TFT background and reconstructs it with
 HARBUT.
 
 ## Python quick start
-
-From the repository root:
-
-```bash
-python -m pip install -e .
-```
 
 Eigen 3 is required to build the shared beamformer. On Ubuntu/Debian:
 
@@ -180,7 +212,7 @@ Both inverse mappings require explicit thickness bounds and reject a
 non-monotonic branch rather than silently choosing one. See
 [`docs/GUIDED_WAVE.md`](docs/GUIDED_WAVE.md).
 
-## Eikonal solver dependency
+## Eikonal solver dependency details
 
 TFT and background-corrected HARBUT use the separately maintained
 `eikonal_solver` repository.
@@ -203,7 +235,13 @@ projection = es.project_rays(
 )
 ```
 
-Homogeneous HARBUT and BF-to-DT do not require the eikonal solver.
+Homogeneous HARBUT and BF-to-DT do not require the eikonal solver. Explicit
+TFT and background-corrected HARBUT calls never discard requested inputs or
+fall back silently when it is unavailable.
+
+## Licence
+
+HARBUT is distributed under the MIT licence. See [`LICENSE.md`](LICENSE.md).
 
 ## Tests
 

@@ -7,6 +7,9 @@ function stats = runAllTests()
     addpath(thisDir);
     addpath(fullfile(repoRoot, 'tests', 'reference'));
 
+    fprintf('\n=== Optional eikonal dependency ===\n');
+    stats.optionalEikonal = diagnoseOptionalEikonalDependency;
+
     fprintf('\n=== Regularisation gradients ===\n');
     stats.regularisation = diagnoseRegularisationGradients;
 

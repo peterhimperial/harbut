@@ -63,6 +63,8 @@ setup(
     name="harbut",
     version="0.1.0",
     description="HARBUT diffraction tomography and bent-ray time-of-flight tomography",
+    license="MIT",
+    classifiers=["License :: OSI Approved :: MIT License"],
     long_description=README,
     long_description_content_type="text/markdown",
     python_requires=">=3.10",

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ._eikonal import require_eikonal
 from .beamforming import (
     _resample_background,
     _validate_grid,
@@ -128,12 +129,7 @@ def tft_reconstruct(
             "background_gx and background_gy are required with background_velocity"
         )
 
-    try:
-        import eikonal_solver as es
-    except ImportError as exc:
-        raise ImportError(
-            "TFT requires the separate eikonal_solver Python package"
-        ) from exc
+    es = require_eikonal("TFT")
 
     centre = np.array([np.mean(gx), np.mean(gy)], dtype=float)
     ds = 0.5 * dx

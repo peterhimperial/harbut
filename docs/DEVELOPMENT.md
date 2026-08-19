@@ -14,6 +14,10 @@ Ubuntu/Debian, `libeigen3-dev` supplies Eigen in the standard location. The
 `EIGEN3_INCLUDE_DIR` environment variable can be used for a non-standard
 installation.
 
+`harbut.buildMex` builds only HARBUT's internal beamforming gateway. The
+separate eikonal repository must be built with `eikonal.buildMex` and added to
+the MATLAB path only for TFT and background-corrected propagation.
+
 With the separate `eikonal_solver` MATLAB directory on the path, run:
 
 ```matlab
@@ -35,6 +39,8 @@ python -m pytest tests/python -v
 
 TFT and background-corrected HARBUT require the separately maintained
 `eikonal_solver` Python package. Homogeneous HARBUT and BF-to-DT do not.
+The dependency is imported lazily and is intentionally absent from
+`install_requires` and package extras.
 
 ## Shared C++ beamforming core
 

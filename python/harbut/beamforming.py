@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ._eikonal import require_eikonal
+
 
 def _validate_grid(gx, gy):
     gx = np.asarray(gx, dtype=float).reshape(-1)
@@ -122,12 +124,7 @@ def beamform(k_mat, freq, c0, sources, receivers, gx, gy, *,
             raise ValueError("background_gx and background_gy are required with background_velocity")
         background = _resample_background(
             background_velocity, background_gx, background_gy, gx, gy, c0)
-        try:
-            import eikonal_solver as es
-        except ImportError as exc:
-            raise ImportError(
-                "background-corrected beamforming requires the separate eikonal_solver package"
-            ) from exc
+        es = require_eikonal("Background-corrected beamforming")
 
         slowness = 1.0 / background
         reference_slowness = np.full(background.shape, 1.0 / c0)
