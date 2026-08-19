@@ -17,8 +17,8 @@ measurement matrices are receiver-first/source-second. See
 
 ## Supported numerical path
 
-The maintained beamformer is `beamformingGenArray` in MATLAB and
-`harbut.beamform` in Python. Both call `src/beamformingCore.cpp`, which contains
+The maintained beamformer is `harbut.beamform` in MATLAB and Python. Both call
+`src/beamformingCore.cpp`, which contains
 specialised kernels for distinct and colocated source/receiver arrays and for
 homogeneous or background-corrected propagation.
 
@@ -37,8 +37,7 @@ Add `matlab/` to the MATLAB path and build the beamformer once:
 
 ```matlab
 addpath matlab
-cd matlab
-buildMex
+harbut.buildMex
 ```
 
 The simplest HARBUT call is:
@@ -47,14 +46,14 @@ The simplest HARBUT call is:
 sources = [sx(:) sy(:)];
 receivers = [rx(:) ry(:)];
 
-[velocity, object, beamformed] = harbutReconstruct( ...
+[velocity, object, beamformed] = harbut.reconstruct( ...
     kMat, freq, c0, sources, receivers, gx, gy, kLims);
 ```
 
 With an externally supplied background:
 
 ```matlab
-[velocity, object, beamformed] = harbutReconstruct( ...
+[velocity, object, beamformed] = harbut.reconstruct( ...
     kMat, freq, c0, sources, receivers, gx, gy, kLims, ...
     backgroundVelocity, bgGx, bgGy);
 ```
@@ -62,15 +61,15 @@ With an externally supplied background:
 The stages can also be called separately:
 
 ```matlab
-beamformed = beamformingGenArray( ...
+beamformed = harbut.beamform( ...
     kMat, freq, c0, sx, sy, rx, ry, gx, gy);
-[velocity, object] = bfToDt(beamformed, gx, gy, c0, freq, kLims);
+[velocity, object] = harbut.bfToDt(beamformed, gx, gy, c0, freq, kLims);
 ```
 
 Bent-ray TFT uses the same point-array convention:
 
 ```matlab
-velocity = tftReconstruct( ...
+velocity = harbut.tftReconstruct( ...
     tMat, c0, sources, receivers, gx, gy, ...
     nIts, gradFact, epsTV, eps1, eps2);
 ```
@@ -144,7 +143,7 @@ Runnable maintained examples are in `examples/python/`.
 ## Optional guided-wave utilities
 
 Plate guided-wave calculations live in the optional `harbut.guided_wave` Python
-submodule and MATLAB `guidedWave` package. The generic HARBUT/TFT implementation
+submodule and MATLAB `harbut.guidedWave` package. The generic HARBUT/TFT implementation
 does not depend on them.
 
 Material properties may be supplied as `E, nu, rho` (the normal examples) or as

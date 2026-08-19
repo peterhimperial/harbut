@@ -1,9 +1,9 @@
-function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
+function img = beamform(kMat, freq, c0, sx, sy, rx, ry, ...
     gx, gy, bgC, bgGx, bgGy)
-%BEAMFORMINGGENARRAY Beamform data from arbitrary source/receiver arrays.
+%BEAMFORM Beamform data from arbitrary source/receiver arrays.
 %
-% img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, gx, gy)
-% img = beamformingGenArray(..., bgC, bgGx, bgGy)
+% img = harbut.beamform(kMat, freq, c0, sx, sy, rx, ry, gx, gy)
+% img = harbut.beamform(..., bgC, bgGx, bgGy)
 %
 % img
 %     Complex beamformed field. The first dimension is x and the second
@@ -27,20 +27,21 @@ function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
 %     x-first, with size (numel(bgGx), numel(bgGy)). Eikonal travel-time
 %     perturbations through this background are included in the steering.
 %
-% Requires the beamformingCpp MEX function. Distorted-background operation
+% Requires the harbut.internal.beamformingCpp MEX function. Distorted-background operation
 % also requires eikonal.eikonalField from the separate eikonal_solver package.
 %
 % Written by P. Huthwaite, June 2011.
 
     if nargin ~= 9 && nargin ~= 12
-        error('harbut:beamformingGenArray:invalidNumInputs', ...
-            'beamformingGenArray requires either 9 or 12 input arguments.');
+        error('harbut:beamform:invalidNumInputs', ...
+            'harbut.beamform requires either 9 or 12 input arguments.');
     end
 
-    if exist('beamformingCpp', 'file') ~= 3
+    beamformingMex = which('harbut.internal.beamformingCpp');
+    if isempty(beamformingMex) || ~endsWith(beamformingMex, ['.' mexext])
         error('harbut:beamformingMexMissing', ...
-            ['beamformingCpp MEX was not found. Build it with buildMex ', ...
-             'before running beamformingGenArray.']);
+            ['harbut.internal.beamformingCpp MEX was not found. Build it with ', ...
+             'harbut.buildMex before running harbut.beamform.']);
     end
 
     validateattributes(freq, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
@@ -57,7 +58,7 @@ function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
     nSrc = numel(sx);
     nRec = numel(rx);
     if ~isequal(size(kMat), [nRec, nSrc])
-        error('harbut:beamformingGenArray:dataSize', ...
+        error('harbut:beamform:dataSize', ...
             'kMat must have size (nReceivers, nSources).');
     end
 
@@ -77,12 +78,12 @@ function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
     kMat(~isfinite(kMat)) = 0;
 
     if nargin == 9
-        img = beamformingCpp(kMat, freq, c0, sx, sy, rx, ry, ...
+        img = harbut.internal.beamformingCpp(kMat, freq, c0, sx, sy, rx, ry, ...
             npx, npy, dx, centre(1), centre(2), [], 0);
         return
     end
 
-    requireEikonalSolver(false);
+    harbut.internal.requireEikonalSolver(false);
     validateBackground(bgC, bgGx, bgGy);
 
     [GX, GY] = ndgrid(gx, gy);
@@ -106,10 +107,10 @@ function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
         receiverDistortion = receiverTravelTimes - receiverReferenceTimes;
     end
 
-    % beamformingCpp owns the numerical overlap decision. Supplying both
+    % harbut.internal.beamformingCpp owns the numerical overlap decision. Supplying both
     % fields keeps that decision in one place; for an overlapping array the
     % MEX uses the source distortion field and ignores the duplicate input.
-    img = beamformingCpp(kMat, freq, c0, sx, sy, rx, ry, ...
+    img = harbut.internal.beamformingCpp(kMat, freq, c0, sx, sy, rx, ry, ...
         npx, npy, dx, centre(1), centre(2), [], 0, ...
         sourceDistortion, receiverDistortion);
 end
@@ -117,13 +118,13 @@ end
 
 function validatePointCoordinates(x, y, label)
     if numel(x) ~= numel(y) || isempty(x)
-        error('harbut:beamformingGenArray:coordinateSize', ...
+        error('harbut:beamform:coordinateSize', ...
             '%s x and y coordinates must be non-empty vectors of equal length.', ...
             label);
     end
 
     if ~isreal(x) || ~isreal(y) || any(~isfinite(x)) || any(~isfinite(y))
-        error('harbut:beamformingGenArray:invalidCoordinates', ...
+        error('harbut:beamform:invalidCoordinates', ...
             '%s coordinates must be finite real values.', label);
     end
 end
@@ -131,14 +132,14 @@ end
 
 function [gx, gy, dx] = validateBeamformingGrid(gx, gy)
     if ~isvector(gx) || ~isvector(gy) || numel(gx) < 2 || numel(gy) < 2
-        error('harbut:beamformingGenArray:gridSize', ...
+        error('harbut:beamform:gridSize', ...
             'gx and gy must each contain at least two grid coordinates.');
     end
 
     gx = gx(:).';
     gy = gy(:).';
     if ~isreal(gx) || ~isreal(gy) || any(~isfinite(gx)) || any(~isfinite(gy))
-        error('harbut:beamformingGenArray:invalidGrid', ...
+        error('harbut:beamform:invalidGrid', ...
             'gx and gy must contain finite real coordinates.');
     end
 
@@ -148,14 +149,14 @@ function [gx, gy, dx] = validateBeamformingGrid(gx, gy)
     dy = dyValues(1);
 
     if dx <= 0 || dy <= 0
-        error('harbut:beamformingGenArray:gridOrder', ...
+        error('harbut:beamform:gridOrder', ...
             'gx and gy must be strictly increasing.');
     end
 
     tolerance = 1e-9 * max(dx, dy);
     if max(abs(dxValues - dx)) > tolerance || ...
             max(abs(dyValues - dy)) > tolerance || abs(dx - dy) > tolerance
-        error('harbut:beamformingGenArray:gridSpacing', ...
+        error('harbut:beamform:gridSpacing', ...
             'gx and gy must be uniformly spaced with the same grid spacing.');
     end
 end
@@ -179,12 +180,12 @@ end
 function validateBackground(bgC, bgGx, bgGy)
     if ~isvector(bgGx) || ~isvector(bgGy) || ...
             ~isequal(size(bgC), [numel(bgGx), numel(bgGy)])
-        error('harbut:beamformingGenArray:backgroundSize', ...
+        error('harbut:beamform:backgroundSize', ...
             'bgC must have size (numel(bgGx), numel(bgGy)).');
     end
 
     if ~isreal(bgC) || any(~isfinite(bgC(:))) || any(bgC(:) <= 0)
-        error('harbut:beamformingGenArray:invalidBackground', ...
+        error('harbut:beamform:invalidBackground', ...
             'bgC must contain finite positive real velocities.');
     end
 end

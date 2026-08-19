@@ -2,9 +2,9 @@ function velocity = tftReconstruct(tMat, c0, sources, receivers, gx, gy, ...
     nIts, gradFact, epsTV, eps1, eps2, bgC, bgGx, bgGy)
 %TFTRECONSTRUCT Perform bent-ray time-of-flight tomography using point arrays.
 %
-% velocity = tftReconstruct(tMat, c0, sources, receivers, gx, gy, ...
+% velocity = harbut.tftReconstruct(tMat, c0, sources, receivers, gx, gy, ...
 %     nIts, gradFact, epsTV, eps1, eps2)
-% velocity = tftReconstruct(..., bgC, bgGx, bgGy)
+% velocity = harbut.tftReconstruct(..., bgC, bgGx, bgGy)
 %
 % sources, receivers
 %     Point arrays with shape (n, 2), one [x y] pair per row.
@@ -20,12 +20,12 @@ function velocity = tftReconstruct(tMat, c0, sources, receivers, gx, gy, ...
 % bgC, bgGx, bgGy
 %     Optional initial background velocity field and its grid coordinates.
 %
-% This is the point-array public wrapper around the historical timeOfFlight
+% This is the point-array public wrapper around harbut.internal.timeOfFlight
 % implementation. Spatial fields remain x-first.
 
     if nargin ~= 11 && nargin ~= 14
         error('harbut:tftReconstruct:invalidNumInputs', ...
-            'tftReconstruct requires either 11 or 14 input arguments.');
+            'harbut.tftReconstruct requires either 11 or 14 input arguments.');
     end
 
     sources = validatePoints(sources, 'sources');
@@ -37,11 +37,11 @@ function velocity = tftReconstruct(tMat, c0, sources, receivers, gx, gy, ...
     end
 
     if nargin == 11
-        velocity = timeOfFlight(tMat, c0, ...
+        velocity = harbut.internal.timeOfFlight(tMat, c0, ...
             sources(:, 1), sources(:, 2), receivers(:, 1), receivers(:, 2), ...
             gx, gy, nIts, gradFact, epsTV, eps1, eps2);
     else
-        velocity = timeOfFlight(tMat, c0, ...
+        velocity = harbut.internal.timeOfFlight(tMat, c0, ...
             sources(:, 1), sources(:, 2), receivers(:, 1), receivers(:, 2), ...
             gx, gy, nIts, gradFact, epsTV, eps1, eps2, bgC, bgGx, bgGy);
     end

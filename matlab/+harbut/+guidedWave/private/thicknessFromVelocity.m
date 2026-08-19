@@ -35,7 +35,7 @@ function thickness = thicknessFromVelocity(targetVelocity, frequency, mode, thic
 
     materialArgs = materialArguments(values);
     thicknessCurve = linspace(thicknessBounds(1), thicknessBounds(2), values.nSamples);
-    [phaseCurve, groupCurve] = guidedWave.velocities( ...
+    [phaseCurve, groupCurve] = harbut.guidedWave.velocities( ...
         frequency, thicknessCurve, mode, materialArgs{:});
     if strcmp(velocityKind, 'phase')
         velocityCurve = phaseCurve;

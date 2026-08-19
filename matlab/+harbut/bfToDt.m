@@ -2,8 +2,8 @@ function [dtVel, dtImg] = bfToDt(bfImg, gx, gy, c0, freq, kLims, ...
     bgC, bgGx, bgGy)
 %BFTODT Convert a beamformed field to a diffraction-tomography image.
 %
-% [dtVel, dtImg] = bfToDt(bfImg, gx, gy, c0, freq, kLims)
-% [dtVel, dtImg] = bfToDt(..., bgC, bgGx, bgGy)
+% [dtVel, dtImg] = harbut.bfToDt(bfImg, gx, gy, c0, freq, kLims)
+% [dtVel, dtImg] = harbut.bfToDt(..., bgC, bgGx, bgGy)
 %
 % dtVel
 %     Reconstructed velocity field. The first dimension is x and the second
@@ -41,7 +41,7 @@ function [dtVel, dtImg] = bfToDt(bfImg, gx, gy, c0, freq, kLims, ...
 
     if nargin ~= 6 && nargin ~= 9
         error('harbut:bfToDt:invalidNumInputs', ...
-            'bfToDt requires either 6 or 9 input arguments.');
+            'harbut.bfToDt requires either 6 or 9 input arguments.');
     end
 
     validateattributes(c0, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});

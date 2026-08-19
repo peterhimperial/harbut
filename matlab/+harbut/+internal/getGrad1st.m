@@ -9,7 +9,7 @@ function [costFn, grad] = getGrad1st(field, dx)
 % Written by P. Huthwaite, September 2011
 % Boundary-gradient handling corrected August 2026.
 
-    [dfdx, dfdy] = derivativeCalcs1st(field, dx);
+    [dfdx, dfdy] = harbut.internal.derivativeCalcs1st(field, dx);
 
     xDiff = dfdx(1:end-1, :);
     yDiff = dfdy(:, 1:end-1);

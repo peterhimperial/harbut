@@ -2,9 +2,9 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
     nIts, gradFact, epsTV, eps, eps2, bgC, bgGx, bgGy)
 %TIMEOFFLIGHT Perform bent-ray time-of-flight tomography.
 %
-% tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
+% tftVel = harbut.internal.timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
 %     nIts, gradFact, epsTV, eps, eps2)
-% tftVel = timeOfFlight(..., bgC, bgGx, bgGy)
+% tftVel = harbut.internal.timeOfFlight(..., bgC, bgGx, bgGy)
 %
 % tftVel
 %     Reconstructed velocity field. The first dimension is x and the
@@ -45,7 +45,7 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
             'timeOfFlight requires either 13 or 16 input arguments.');
     end
 
-    requireEikonalSolver(true);
+    harbut.internal.requireEikonalSolver(true);
 
     npx = length(gx);
     npy = length(gy);
@@ -87,9 +87,9 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
         resMat = tMat - (tMatTest - tMatInc);
     end
 
-    [R, gradR] = getGrad2nd(s, dpx);
-    [F, gradF] = getGrad1st(s, dpx);
-    [TV, gradTV] = getGradTotVar(s);
+    [R, gradR] = harbut.internal.getGrad2nd(s, dpx);
+    [F, gradF] = harbut.internal.getGrad1st(s, dpx);
+    [TV, gradTV] = harbut.internal.getGradTotVar(s);
 
     resMat(~isfinite(resMat)) = 0;
     costFn = sum(sum(resMat.^2)) ...
@@ -138,9 +138,9 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
             resMatTest = tMat - (tMatTest - tMatInc);
             resMatTest(~isfinite(resMatTest)) = 0;
 
-            [R, ~] = getGrad2nd(sTest, dpx);
-            [F, ~] = getGrad1st(sTest, dpx);
-            [TV, ~] = getGradTotVar(sTest);
+            [R, ~] = harbut.internal.getGrad2nd(sTest, dpx);
+            [F, ~] = harbut.internal.getGrad1st(sTest, dpx);
+            [TV, ~] = harbut.internal.getGradTotVar(sTest);
 
             costFnTest = sum(sum(resMatTest.^2)) ...
                 + R * eps2 + F * eps + TV * epsTV;
@@ -173,9 +173,9 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
             break
         end
 
-        [~, gradR] = getGrad2nd(s, dpx);
-        [~, gradF] = getGrad1st(s, dpx);
-        [~, gradTV] = getGradTotVar(s);
+        [~, gradR] = harbut.internal.getGrad2nd(s, dpx);
+        [~, gradF] = harbut.internal.getGrad1st(s, dpx);
+        [~, gradTV] = harbut.internal.getGradTotVar(s);
 
         grad = eikonal.rayProject(dist, dpx, centre, sources, receivers, -resMat, ds) ...
             + gradR * eps2 + gradF * eps + gradTV * epsTV;

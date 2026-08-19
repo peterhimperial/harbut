@@ -10,7 +10,6 @@ function result = tftQuickStart(doPlot)
     thisDir = fileparts(mfilename('fullpath'));
     repoRoot = fileparts(fileparts(thisDir));
     addpath(fullfile(repoRoot, 'matlab'));
-    requireEikonalSolver(true);
 
     c0 = 1500;
     dx = 1.5e-3;
@@ -33,7 +32,7 @@ function result = tftQuickStart(doPlot)
         sampleTravelTimes(referenceTimes, gx, gy, points);
     tMat(1:size(tMat, 1)+1:end) = NaN;
 
-    velocity = tftReconstruct(tMat, c0, points, points, gx, gy, ...
+    velocity = harbut.tftReconstruct(tMat, c0, points, points, gx, gy, ...
         3, 2, 0, 0, 0);
 
     result.velocity = velocity;

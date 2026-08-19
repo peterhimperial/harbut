@@ -22,7 +22,7 @@ function stats = diagnoseBfToDt()
     fprintf('BF-to-DT diagnostics\n');
 
     %% Homogeneous zero-field identity.
-    [velocityZero, objectZero] = bfToDt(zeros(size(X)), gx, gy, ...
+    [velocityZero, objectZero] = harbut.bfToDt(zeros(size(X)), gx, gy, ...
         c0, freq, kLowPass);
     stats.zeroObjectMax = max(abs(objectZero(:)));
     stats.zeroVelocityMax = max(abs(velocityZero(:) - c0));
@@ -32,9 +32,9 @@ function stats = diagnoseBfToDt()
         'Zero beamformed field did not reproduce the homogeneous background.');
 
     %% The object-function filter is linear.
-    [~, object1] = bfToDt(field1, gx, gy, c0, freq, kBandPass);
-    [~, object2] = bfToDt(field2, gx, gy, c0, freq, kBandPass);
-    [~, objectSum] = bfToDt(field1 + field2, gx, gy, c0, freq, kBandPass);
+    [~, object1] = harbut.bfToDt(field1, gx, gy, c0, freq, kBandPass);
+    [~, object2] = harbut.bfToDt(field2, gx, gy, c0, freq, kBandPass);
+    [~, objectSum] = harbut.bfToDt(field1 + field2, gx, gy, c0, freq, kBandPass);
     linearityScale = max([max(abs(objectSum(:))), 1]);
     stats.linearityError = max(abs(objectSum(:) - object1(:) - object2(:))) ...
         / linearityScale;
@@ -44,7 +44,7 @@ function stats = diagnoseBfToDt()
 
     %% Preserve the historical nonzero DC replacement for a low-pass filter.
     constantAmplitude = 2.3e-4;
-    [~, constantObject] = bfToDt(constantAmplitude * ones(size(X)), ...
+    [~, constantObject] = harbut.bfToDt(constantAmplitude * ones(size(X)), ...
         gx, gy, c0, freq, kLowPass);
     k0 = 2*pi*freq/c0;
     dkx = 2*pi / (dx * numel(gx));
@@ -58,7 +58,7 @@ function stats = diagnoseBfToDt()
         'Historical BF-to-DT DC replacement changed.');
 
     %% A four-limit band-pass suppresses DC completely.
-    [~, bandPassConstant] = bfToDt(constantAmplitude * ones(size(X)), ...
+    [~, bandPassConstant] = harbut.bfToDt(constantAmplitude * ones(size(X)), ...
         gx, gy, c0, freq, kBandPass);
     stats.bandPassDcMax = max(abs(bandPassConstant(:)));
     fprintf('Band-pass constant-field object max = %.3g\n', stats.bandPassDcMax);
@@ -67,7 +67,7 @@ function stats = diagnoseBfToDt()
 
     %% With no scattered field, the supplied background must be recovered.
     background = c0 + 35 * exp(-((X - 1e-3).^2 + (Y + 2e-3).^2) / (6e-3)^2);
-    [velocityBackground, objectBackground] = bfToDt(zeros(size(X)), ...
+    [velocityBackground, objectBackground] = harbut.bfToDt(zeros(size(X)), ...
         gx, gy, c0, freq, kBandPass, background, gx, gy);
     stats.backgroundObjectMax = max(abs(objectBackground(:)));
     stats.backgroundVelocityError = max(abs(velocityBackground(:) - background(:)));
@@ -80,7 +80,7 @@ function stats = diagnoseBfToDt()
     badGy = gy * 1.1;
     stats.invalidGridRejected = false;
     try
-        bfToDt(zeros(size(X)), gx, badGy, c0, freq, kLowPass);
+        harbut.bfToDt(zeros(size(X)), gx, badGy, c0, freq, kLowPass);
     catch errorInfo
         stats.invalidGridRejected = strcmp(errorInfo.identifier, ...
             'harbut:bfToDt:gridSpacing');

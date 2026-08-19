@@ -23,7 +23,6 @@ function result = harbutCylinderExample(doPlot)
     thisDir = fileparts(mfilename('fullpath'));
     repoRoot = fileparts(fileparts(thisDir));
     addpath(fullfile(repoRoot, 'matlab'));
-    requireEikonalSolver(true);
 
     %% Physical model and circular array.
     c0 = 1500;
@@ -72,7 +71,7 @@ function result = harbutCylinderExample(doPlot)
     tftGx = ((1:nTftX) - (nTftX+1)/2) * tftDx;
     tftGy = ((1:nTftY) - (nTftY+1)/2) * tftDx;
 
-    backgroundVelocity = tftReconstruct( ...
+    backgroundVelocity = harbut.tftReconstruct( ...
         tMat, c0, sources, receivers, tftGx, tftGy, ...
         30, 2, 0, 0, 0);
 
@@ -84,7 +83,7 @@ function result = harbutCylinderExample(doPlot)
     gy = ((1:nHarbutY) - (nHarbutY+1)/2) * harbutDx;
 
     kLims = [1.7 1.95];
-    [velocity, object, beamformed] = harbutReconstruct( ...
+    [velocity, object, beamformed] = harbut.reconstruct( ...
         kMatTotal, freq, c0, sources, receivers, gx, gy, kLims, ...
         backgroundVelocity, tftGx, tftGy);
 

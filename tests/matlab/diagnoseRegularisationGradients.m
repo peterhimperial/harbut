@@ -21,11 +21,11 @@ function stats = diagnoseRegularisationGradients
 
     step = 1e-7;
 
-    stats.first = checkGradient(@(f) getGrad1st(f, dx), ...
+    stats.first = checkGradient(@(f) harbut.internal.getGrad1st(f, dx), ...
         field, direction, interiorDirection, step);
-    stats.second = checkGradient(@(f) getGrad2nd(f, dx), ...
+    stats.second = checkGradient(@(f) harbut.internal.getGrad2nd(f, dx), ...
         field, direction, interiorDirection, step);
-    stats.tv = checkGradient(@getGradTotVar, ...
+    stats.tv = checkGradient(@harbut.internal.getGradTotVar, ...
         field, direction, interiorDirection, step);
 
     % Check the mixed second derivative independently on f(x,y) = x*y,
@@ -33,7 +33,7 @@ function stats = diagnoseRegularisationGradients
     x = (0:nx-1) * dx;
     y = (0:ny-1) * dx;
     [X, Y] = ndgrid(x, y);
-    [~, ~, d2fdxdy] = derivativeCalcs2nd(X .* Y, dx);
+    [~, ~, d2fdxdy] = harbut.internal.derivativeCalcs2nd(X .* Y, dx);
     mixedInterior = d2fdxdy(2:end-1, 2:end-1);
     stats.mixedDerivativeMean = mean(mixedInterior(:));
     stats.mixedDerivativeMaxError = max(abs(mixedInterior(:) - 1));

@@ -1,9 +1,9 @@
 function [cp, cg] = velocities(frequency, thickness, mode, varargin)
 %VELOCITIES Phase and group velocity in an isotropic traction-free plate.
 %
-% [cp, cg] = guidedWave.velocities(frequency, thickness, mode, ...
+% [cp, cg] = harbut.guidedWave.velocities(frequency, thickness, mode, ...
 %     'E', E, 'nu', nu, 'rho', rho)
-% [cp, cg] = guidedWave.velocities(frequency, thickness, mode, ...
+% [cp, cg] = harbut.guidedWave.velocities(frequency, thickness, mode, ...
 %     'cl', cl, 'cs', cs, 'rho', rho)
 %
 % frequency and thickness may be scalars or same-sized arrays; a scalar is
@@ -14,7 +14,7 @@ function [cp, cg] = velocities(frequency, thickness, mode, varargin)
 % SH modes below cutoff return NaN.
 
     [family, order] = parseMode(mode);
-    [cl, cs] = guidedWave.elasticWaveSpeeds(varargin{:});
+    [cl, cs] = harbut.guidedWave.elasticWaveSpeeds(varargin{:});
     [frequency, thickness] = broadcastInputs(frequency, thickness);
 
     cp = zeros(size(frequency));

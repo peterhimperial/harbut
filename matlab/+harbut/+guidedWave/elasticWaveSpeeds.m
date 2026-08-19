@@ -1,8 +1,8 @@
 function [cl, cs] = elasticWaveSpeeds(varargin)
 %ELASTICWAVESPEEDS Bulk isotropic longitudinal and shear-wave speeds.
 %
-% [cl, cs] = guidedWave.elasticWaveSpeeds('E', E, 'nu', nu, 'rho', rho)
-% [cl, cs] = guidedWave.elasticWaveSpeeds('cl', cl, 'cs', cs, 'rho', rho)
+% [cl, cs] = harbut.guidedWave.elasticWaveSpeeds('E', E, 'nu', nu, 'rho', rho)
+% [cl, cs] = harbut.guidedWave.elasticWaveSpeeds('cl', cl, 'cs', cs, 'rho', rho)
 %
 % Specify either E/nu/rho or cl/cs/rho. The latter form validates and
 % returns bulk wave speeds already supplied by the caller.

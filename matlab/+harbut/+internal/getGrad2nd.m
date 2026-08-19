@@ -11,7 +11,7 @@ function [costFn, grad] = getGrad2nd(field, dx)
 % Written by P. Huthwaite, September 2011
 % Gradient and mixed-derivative handling corrected August 2026.
 
-    [d2fdx2, d2fdy2, d2fdxdy] = derivativeCalcs2nd(field, dx);
+    [d2fdx2, d2fdy2, d2fdxdy] = harbut.internal.derivativeCalcs2nd(field, dx);
 
     qxx = zeros(size(field));
     qyy = zeros(size(field));

@@ -37,7 +37,7 @@ cp, cg = gw.velocities(
 The corresponding MATLAB call is:
 
 ```matlab
-[cp, cg] = guidedWave.velocities(50e3, 10e-3, 'A0', ...
+[cp, cg] = harbut.guidedWave.velocities(50e3, 10e-3, 'A0', ...
     'E', 70e9, 'nu', 0.33, 'rho', 2700);
 ```
 
@@ -57,8 +57,8 @@ cl, cs = gw.elastic_wave_speeds(E=70e9, nu=0.33, rho=2700)
 E, nu = gw.elastic_constants(cl=cl, cs=cs, rho=2700)
 ```
 
-MATLAB equivalents are `guidedWave.elasticWaveSpeeds` and
-`guidedWave.elasticConstants`.
+MATLAB equivalents are `harbut.guidedWave.elasticWaveSpeeds` and
+`harbut.guidedWave.elasticConstants`.
 
 ## Supported modes
 
@@ -127,10 +127,10 @@ next_phase_velocity, _ = gw.velocities(
 MATLAB provides the corresponding calls:
 
 ```matlab
-thicknessFromGroup = guidedWave.thicknessFromGroupVelocity( ...
+thicknessFromGroup = harbut.guidedWave.thicknessFromGroupVelocity( ...
     groupVelocity, 50e3, 'A0', [7e-3 13e-3], ...
     'E', 70e9, 'nu', 0.33, 'rho', 2700);
-thicknessFromPhase = guidedWave.thicknessFromPhaseVelocity( ...
+thicknessFromPhase = harbut.guidedWave.thicknessFromPhaseVelocity( ...
     phaseVelocity, 50e3, 'A0', [7e-3 13e-3], ...
     'E', 70e9, 'nu', 0.33, 'rho', 2700);
 ```

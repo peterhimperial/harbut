@@ -35,7 +35,7 @@ function result = harbutQuickStart(doPlot)
     kMat = amplitude .* exp(1i*phase);
 
     kLims = [0.25 0.35 1.65 1.85];
-    [velocity, object, beamformed] = harbutReconstruct( ...
+    [velocity, object, beamformed] = harbut.reconstruct( ...
         kMat, freq, c0, sources, receivers, gx, gy, kLims);
 
     result.velocity = velocity;

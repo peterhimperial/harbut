@@ -17,7 +17,7 @@ function generateRegressionReference(outputFile)
 
     metadata.generatedOn = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss Z'));
     metadata.matlabVersion = version;
-    metadata.beamformingMex = which('beamformingCpp');
+    metadata.beamformingMex = which('harbut.internal.beamformingCpp');
     metadata.eikonalFieldMex = which('eikonal.eikonalField');
     metadata.rayProjectMex = which('eikonal.rayProject');
     [gitStatus, gitCommit] = system(sprintf('git -C "%s" rev-parse HEAD', repoRoot));
@@ -30,7 +30,7 @@ function generateRegressionReference(outputFile)
     save(outputFile, 'inputs', 'outputs', 'metadata', '-v7');
 
     fprintf('Saved HARBUT regression reference to:\n%s\n', outputFile);
-    fprintf('beamformingCpp: %s\n', metadata.beamformingMex);
+    fprintf('harbut.internal.beamformingCpp: %s\n', metadata.beamformingMex);
     fprintf('eikonalField:   %s\n', metadata.eikonalFieldMex);
     fprintf('rayProject:     %s\n', metadata.rayProjectMex);
     fprintf('source commit:  %s\n', metadata.sourceCommit);

@@ -4,11 +4,11 @@ function stats = diagnoseTravelTimeGradient()
 % This compares finite differences of the eikonal forward model with the
 % rayProject adjoint.  It deliberately makes no assertion about the
 % historical factor multiplying the projected residual: the diagnostic is
-% intended to determine that factor before timeOfFlight is changed.
+% intended to determine that factor before harbut.internal.timeOfFlight is changed.
 
     repoRoot = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     addpath(fullfile(repoRoot, 'matlab'));
-    requireEikonalSolver(true);
+    harbut.internal.requireEikonalSolver(true);
 
     c0 = 1500;
     dx = 1.0e-3;
@@ -40,10 +40,10 @@ function stats = diagnoseTravelTimeGradient()
     observed = sampleTravelTimes(trueTravelTimes, gx, gy, receivers);
     residual = observed - predicted;
 
-    ds = 0.5 * dx;  % Same ray-integration spacing as timeOfFlight.
+    ds = 0.5 * dx;  % Same ray-integration spacing as harbut.internal.timeOfFlight.
 
     % rayProject is the historical least-squares ray backprojector used by
-    % timeOfFlight. Its transverse cosine/Hann deposition kernel has a
+    % harbut.internal.timeOfFlight. Its transverse cosine/Hann deposition kernel has a
     % discrete normalisation of 2*dx, so the projector is expected to be
     % approximately 2*J', where J maps slowness perturbations to travel-time
     % perturbations. Therefore -eikonal.rayProject(residual) should approximate the

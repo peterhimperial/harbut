@@ -2,10 +2,11 @@
 
 ## MATLAB
 
-Build the beamformer from the `matlab/` directory:
+Add the repository's `matlab/` directory and build the beamformer:
 
 ```matlab
-buildMex
+addpath matlab
+harbut.buildMex
 ```
 
 The build requires Eigen 3 and a C++17 compiler with OpenMP support. On

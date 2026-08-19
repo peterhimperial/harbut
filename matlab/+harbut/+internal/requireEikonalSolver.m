@@ -1,8 +1,8 @@
 function requireEikonalSolver(requireRayProject)
 %REQUIREEIKONALSOLVER Check that the eikonal_solver MEX functions are available.
 %
-% requireEikonalSolver(false) requires eikonal.eikonalField.
-% requireEikonalSolver(true) also requires eikonal.rayProject.
+% harbut.internal.requireEikonalSolver(false) requires eikonal.eikonalField.
+% harbut.internal.requireEikonalSolver(true) also requires eikonal.rayProject.
 
     if nargin < 1
         requireRayProject = false;
