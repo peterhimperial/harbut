@@ -1,24 +1,29 @@
 function requireEikonalSolver(requireRayProject)
 %REQUIREEIKONALSOLVER Check that the eikonal_solver MEX functions are available.
 %
-% requireEikonalSolver(false) requires eikonalField.
-% requireEikonalSolver(true) also requires rayProject.
+% requireEikonalSolver(false) requires eikonal.eikonalField.
+% requireEikonalSolver(true) also requires eikonal.rayProject.
 
     if nargin < 1
         requireRayProject = false;
     end
 
-    if exist('eikonalField','file') ~= 3
+    if ~isMexFunction('eikonal.eikonalField')
         error('harbut:eikonalSolverMissing', ...
-            ['eikonalField MEX was not found. Build the separate ', ...
+            ['eikonal.eikonalField MEX was not found. Build the separate ', ...
              'eikonal_solver repository and add its matlab directory ', ...
              'to the MATLAB path.']);
     end
 
-    if requireRayProject && exist('rayProject','file') ~= 3
+    if requireRayProject && ~isMexFunction('eikonal.rayProject')
         error('harbut:eikonalSolverMissing', ...
-            ['rayProject MEX was not found. Build the separate ', ...
+            ['eikonal.rayProject MEX was not found. Build the separate ', ...
              'eikonal_solver repository and add its matlab directory ', ...
              'to the MATLAB path.']);
     end
+end
+
+function tf = isMexFunction(qualifiedName)
+    resolved = which(qualifiedName);
+    tf = ~isempty(resolved) && endsWith(resolved, ['.' mexext]);
 end

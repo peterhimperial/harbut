@@ -34,8 +34,8 @@ function stats = diagnoseTravelTimeGradient()
     slowness = 1 ./ modelVelocity;
     trueSlowness = 1 ./ trueVelocity;
 
-    travelTimes = eikonalField(slowness, dx, centre, sources);
-    trueTravelTimes = eikonalField(trueSlowness, dx, centre, sources);
+    travelTimes = eikonal.eikonalField(slowness, dx, centre, sources);
+    trueTravelTimes = eikonal.eikonalField(trueSlowness, dx, centre, sources);
     predicted = sampleTravelTimes(travelTimes, gx, gy, receivers);
     observed = sampleTravelTimes(trueTravelTimes, gx, gy, receivers);
     residual = observed - predicted;
@@ -46,9 +46,9 @@ function stats = diagnoseTravelTimeGradient()
     % timeOfFlight. Its transverse cosine/Hann deposition kernel has a
     % discrete normalisation of 2*dx, so the projector is expected to be
     % approximately 2*J', where J maps slowness perturbations to travel-time
-    % perturbations. Therefore -rayProject(residual) should approximate the
+    % perturbations. Therefore -eikonal.rayProject(residual) should approximate the
     % gradient of sum(residual.^2) directly.
-    projectedResidual = rayProject(travelTimes, dx, centre, sources, ...
+    projectedResidual = eikonal.rayProject(travelTimes, dx, centre, sources, ...
         receivers, residual, ds);
 
     currentGradient = -projectedResidual;
@@ -135,8 +135,8 @@ function result = checkDirection(slowness, direction, eta, observed, residual, .
             'Finite-difference perturbation produced non-positive slowness.');
     end
 
-    ttPlus = eikonalField(sPlus, dx, centre, sources);
-    ttMinus = eikonalField(sMinus, dx, centre, sources);
+    ttPlus = eikonal.eikonalField(sPlus, dx, centre, sources);
+    ttMinus = eikonal.eikonalField(sMinus, dx, centre, sources);
     predPlus = sampleTravelTimes(ttPlus, gx, gy, receivers);
     predMinus = sampleTravelTimes(ttMinus, gx, gy, receivers);
 

@@ -68,7 +68,7 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
     % to this field.
     tftVel = ones(npx, npy) * c0;
     s = 1 ./ tftVel;
-    distInc = eikonalField(s, dpx, centre, sources);
+    distInc = eikonal.eikonalField(s, dpx, centre, sources);
     tMatInc = sampleTravelTimes(distInc, gx, gy, receivers);
 
     if nargin == 13
@@ -82,7 +82,7 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
         [GX, GY] = ndgrid(gx, gy);
         tftVel = interp2(bgGy, bgGx, bgC, GY, GX, '*linear', c0);
         s = 1 ./ tftVel;
-        dist = eikonalField(s, dpx, centre, sources);
+        dist = eikonal.eikonalField(s, dpx, centre, sources);
         tMatTest = sampleTravelTimes(dist, gx, gy, receivers);
         resMat = tMat - (tMatTest - tMatInc);
     end
@@ -95,7 +95,7 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
     costFn = sum(sum(resMat.^2)) ...
         + R * eps2 + F * eps + TV * epsTV;
 
-    grad = rayProject(dist, dpx, centre, sources, receivers, -resMat, ds) ...
+    grad = eikonal.rayProject(dist, dpx, centre, sources, receivers, -resMat, ds) ...
         + gradR * eps2 + gradF * eps + gradTV * epsTV;
 
     descDir = zeros(size(s));
@@ -132,7 +132,7 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
 
             % Keep the trial travel-time field separate from the accepted
             % field. If the line search fails, dist must continue to match s.
-            distTest = eikonalField(sTest, dpx, centre, sources);
+            distTest = eikonal.eikonalField(sTest, dpx, centre, sources);
             tMatTest = sampleTravelTimes(distTest, gx, gy, receivers);
 
             resMatTest = tMat - (tMatTest - tMatInc);
@@ -177,7 +177,7 @@ function tftVel = timeOfFlight(tMat, c0, sx, sy, rx, ry, gx, gy, ...
         [~, gradF] = getGrad1st(s, dpx);
         [~, gradTV] = getGradTotVar(s);
 
-        grad = rayProject(dist, dpx, centre, sources, receivers, -resMat, ds) ...
+        grad = eikonal.rayProject(dist, dpx, centre, sources, receivers, -resMat, ds) ...
             + gradR * eps2 + gradF * eps + gradTV * epsTV;
     end
 

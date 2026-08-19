@@ -28,7 +28,7 @@ function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
 %     perturbations through this background are included in the steering.
 %
 % Requires the beamformingCpp MEX function. Distorted-background operation
-% also requires eikonalField from the separate eikonal_solver package.
+% also requires eikonal.eikonalField from the separate eikonal_solver package.
 %
 % Written by P. Huthwaite, June 2011.
 
@@ -93,16 +93,16 @@ function img = beamformingGenArray(kMat, freq, c0, sx, sy, rx, ry, ...
     sources = [sx, sy];
     receivers = [rx, ry];
 
-    sourceTravelTimes = eikonalField(backgroundSlowness, dx, centre, sources);
-    sourceReferenceTimes = eikonalField(referenceSlowness, dx, centre, sources);
+    sourceTravelTimes = eikonal.eikonalField(backgroundSlowness, dx, centre, sources);
+    sourceReferenceTimes = eikonal.eikonalField(referenceSlowness, dx, centre, sources);
     sourceDistortion = sourceTravelTimes - sourceReferenceTimes;
 
     if isequal(sources, receivers)
         % Avoid two identical eikonal calculations for a colocated array.
         receiverDistortion = sourceDistortion;
     else
-        receiverTravelTimes = eikonalField(backgroundSlowness, dx, centre, receivers);
-        receiverReferenceTimes = eikonalField(referenceSlowness, dx, centre, receivers);
+        receiverTravelTimes = eikonal.eikonalField(backgroundSlowness, dx, centre, receivers);
+        receiverReferenceTimes = eikonal.eikonalField(referenceSlowness, dx, centre, receivers);
         receiverDistortion = receiverTravelTimes - receiverReferenceTimes;
     end
 

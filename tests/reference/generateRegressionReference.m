@@ -18,8 +18,8 @@ function generateRegressionReference(outputFile)
     metadata.generatedOn = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss Z'));
     metadata.matlabVersion = version;
     metadata.beamformingMex = which('beamformingCpp');
-    metadata.eikonalFieldMex = which('eikonalField');
-    metadata.rayProjectMex = which('rayProject');
+    metadata.eikonalFieldMex = which('eikonal.eikonalField');
+    metadata.rayProjectMex = which('eikonal.rayProject');
     [gitStatus, gitCommit] = system(sprintf('git -C "%s" rev-parse HEAD', repoRoot));
     if gitStatus == 0
         metadata.sourceCommit = strtrim(gitCommit);

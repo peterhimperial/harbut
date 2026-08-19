@@ -35,8 +35,8 @@ function [outputs, inputs] = harbutRegressionCases(inputs)
     receivers = [tft.rx(:), tft.ry(:)];
     dx = tft.gx(2) - tft.gx(1);
 
-    distTrue = eikonalField(1 ./ tft.trueVelocity, dx, centre, sources);
-    distInc = eikonalField(ones(size(tft.trueVelocity)) ./ tft.c0, ...
+    distTrue = eikonal.eikonalField(1 ./ tft.trueVelocity, dx, centre, sources);
+    distInc = eikonal.eikonalField(ones(size(tft.trueVelocity)) ./ tft.c0, ...
                            dx, centre, sources);
 
     tTrue = sampleTravelTimes(distTrue, tft.gx, tft.gy, receivers);

@@ -26,8 +26,8 @@ function result = tftQuickStart(doPlot)
     points = radius * [cos(alpha), sin(alpha)];
 
     centre = [mean(gx), mean(gy)];
-    trueTimes = eikonalField(1 ./ trueVelocity, dx, centre, points);
-    referenceTimes = eikonalField(ones(size(trueVelocity)) ./ c0, ...
+    trueTimes = eikonal.eikonalField(1 ./ trueVelocity, dx, centre, points);
+    referenceTimes = eikonal.eikonalField(ones(size(trueVelocity)) ./ c0, ...
         dx, centre, points);
     tMat = sampleTravelTimes(trueTimes, gx, gy, points) - ...
         sampleTravelTimes(referenceTimes, gx, gy, points);

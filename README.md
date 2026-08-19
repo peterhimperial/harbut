@@ -189,8 +189,8 @@ TFT and background-corrected HARBUT use the separately maintained
 MATLAB expects its current interfaces:
 
 ```matlab
-travelTimes = eikonalField(slowness, dx, centre, sources);
-projection = rayProject( ...
+travelTimes = eikonal.eikonalField(slowness, dx, centre, sources);
+projection = eikonal.rayProject( ...
     travelTimes, dx, centre, sources, receivers, residuals, ds);
 ```
 
