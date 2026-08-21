@@ -19,8 +19,6 @@ function [ kMat, scat ] = cylCircArray( c0, cCyl, rho0, rhoCyl, attenCyl, radCyl
 %           Green's function.
 %scat - scattering amplitude (i.e. a single line of the k matrix)
 %
-% Written by P. Huthwaite, July 2011
-% Work derived from code by F. Simonetti, although with quite a lot of extra features.
 
     if nargin < 10
         truncateRatio = 1e-20;

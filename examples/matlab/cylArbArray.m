@@ -21,9 +21,6 @@ function [ kMatScat ] = cylArbArray( c0, cCyl, rho0, rhoCyl, attenCyl, radCyl, x
 %               cases.
 %kMatScat - calculated scattering matrix. Source is taken to be a perfect
 %           Green's function.
-%
-% Written by P. Huthwaite, July 2011
-% Work derived from code by F. Simonetti, although with quite a lot of extra features.
 
     if nargin < 14
         truncateRatio = 1e-20;
