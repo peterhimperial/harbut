@@ -33,6 +33,13 @@ def _validate_points(points, name):
     return np.ascontiguousarray(points)
 
 
+def _validate_array_geometry(points, name):
+    if points.shape[0] < 3:
+        raise ValueError(f"{name} must contain at least three transducers")
+    if np.unique(points, axis=0).shape[0] != points.shape[0]:
+        raise ValueError(f"{name} coordinates must be distinct")
+
+
 def _sort_array(points, centre):
     relative = ((points[:, 0] - centre[0]) +
                 1j * (points[:, 1] - centre[1]))
@@ -103,6 +110,8 @@ def beamform(k_mat, freq, c0, sources, receivers, gx, gy, *,
 
     sources = _validate_points(sources, "sources")
     receivers = _validate_points(receivers, "receivers")
+    _validate_array_geometry(sources, "sources")
+    _validate_array_geometry(receivers, "receivers")
     k_mat = np.asarray(k_mat)
     if k_mat.shape != (receivers.shape[0], sources.shape[0]):
         raise ValueError("k_mat must have shape (n_receivers, n_sources)")
@@ -116,7 +125,14 @@ def beamform(k_mat, freq, c0, sources, receivers, gx, gy, *,
 
     kwargs = {}
     if beam_values is not None:
-        kwargs["beam_values"] = np.asarray(beam_values, dtype=np.complex128)
+        beam_values = np.asarray(beam_values, dtype=np.complex128)
+        if beam_values.ndim != 1 or beam_values.size == 0:
+            raise ValueError("beam_values must be a non-empty one-dimensional array")
+        if not np.all(np.isfinite(beam_values)):
+            raise ValueError("beam_values must contain finite values")
+        if not np.isfinite(dtheta) or dtheta <= 0:
+            raise ValueError("dtheta must be finite and positive when beam_values is supplied")
+        kwargs["beam_values"] = beam_values
         kwargs["dtheta"] = float(dtheta)
 
     if background_velocity is not None:

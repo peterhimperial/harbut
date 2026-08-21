@@ -25,7 +25,9 @@ beamforming and diffraction tomography are fully supported:
 python -m pip install -e .
 ```
 
-The separately maintained `eikonal_solver` repository is required only for:
+The separately maintained
+[`eikonal-solver`](https://github.com/peterhimperial/eikonal-solver) repository
+is required only for:
 
 - bent-ray/time-of-flight tomography (TFT);
 - beamforming through a spatially varying background;
@@ -36,6 +38,8 @@ needed, for example with `python -m pip install -e /path/to/eikonal_solver`.
 It is deliberately not a normal HARBUT dependency or a Git-based package
 extra. Importing `harbut` and running homogeneous reconstruction do not import
 it.
+
+The initial public HARBUT release was validated with `eikonal-solver v0.1.0`.
 
 Without eikonal, HARBUT is limited to one homogeneous DT pass. The current
 public API exposes that pass as `harbut.reconstruct`; it does not contain a
@@ -59,6 +63,10 @@ The maintained beamformer is `harbut.beamform` in MATLAB and Python. Both call
 `src/beamformingCore.cpp`, which contains
 specialised kernels for distinct and colocated source/receiver arrays and for
 homogeneous or background-corrected propagation.
+
+Source and receiver arrays must each contain at least three finite, distinct
+coordinates. The beamformer rejects geometry for which its neighbour-derived
+transducer tangent is zero or non-finite.
 
 A circular colocated array therefore already uses a specialised C++ overlap
 kernel. The old pure-MATLAB `beamformingCircularArray.m` used a different,
@@ -214,8 +222,9 @@ non-monotonic branch rather than silently choosing one. See
 
 ## Eikonal solver dependency details
 
-TFT and background-corrected HARBUT use the separately maintained
-`eikonal_solver` repository.
+TFT and background-corrected HARBUT use the separately maintained public
+[`eikonal-solver`](https://github.com/peterhimperial/eikonal-solver) repository.
+The initial public HARBUT release was tested with its `v0.1.0` release.
 
 MATLAB expects its current interfaces:
 

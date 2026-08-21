@@ -34,6 +34,45 @@ def test_beamform_requires_complete_background_coordinates():
         )
 
 
+@pytest.mark.parametrize("count", [1, 2])
+def test_beamform_rejects_too_few_transducers(count):
+    gx, gy, sources, _, _ = _small_geometry()
+    points = sources[:count]
+    with pytest.raises(ValueError, match="at least three transducers"):
+        harbut.beamform(
+            np.zeros((count, count), dtype=complex),
+            150e3, 1500, points, points, gx, gy,
+        )
+
+
+def test_beamform_rejects_duplicate_transducer_coordinates():
+    gx, gy, sources, _, k_mat = _small_geometry()
+    sources[2] = sources[1]
+    with pytest.raises(ValueError, match="coordinates must be distinct"):
+        harbut.beamform(k_mat, 150e3, 1500, sources, sources, gx, gy)
+
+
+@pytest.mark.parametrize(
+    ("beam_values", "dtheta", "message"),
+    [
+        ([], 0.1, "non-empty one-dimensional"),
+        (np.ones((2, 2)), 0.1, "non-empty one-dimensional"),
+        ([1.0, np.nan], 0.1, "finite values"),
+        ([1.0], 0.0, "finite and positive"),
+        ([1.0], np.inf, "finite and positive"),
+    ],
+)
+def test_beamform_rejects_malformed_explicit_beam(
+    beam_values, dtheta, message
+):
+    gx, gy, sources, receivers, k_mat = _small_geometry()
+    with pytest.raises(ValueError, match=message):
+        harbut.beamform(
+            k_mat, 150e3, 1500, sources, receivers, gx, gy,
+            beam_values=beam_values, dtheta=dtheta,
+        )
+
+
 def test_bf_to_dt_rejects_bad_filter_limits():
     gx, gy, *_ = _small_geometry()
     with pytest.raises(ValueError, match="k_limits"):

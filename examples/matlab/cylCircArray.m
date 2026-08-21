@@ -39,7 +39,6 @@ function [ kMat, scat ] = cylCircArray( c0, cCyl, rho0, rhoCyl, attenCyl, radCyl
     %Radius of the cylinder [m]
     a=radCyl;
     %frequency range [Hz]
-    %load('/home/ph104/work/imaging/DiffractionTomography/DATA/phantNoBGff.mat','f')
     %f = [750,800,850,900,1000,1200,1500]*1e+03;
     f = freq;
     %Array radius

@@ -121,13 +121,25 @@ bool readBeamValues(PyObject* value, std::vector<Complex>& output) {
         return false;
     }
 
+    if (PyArray_NDIM(array) != 1 || PyArray_SIZE(array) <= 0) {
+        PyErr_SetString(PyExc_ValueError,
+                        "beam_values must be a non-empty one-dimensional array");
+        return false;
+    }
+
     const npy_intp count = PyArray_SIZE(array);
     const auto* data = static_cast<const npy_cdouble*>(PyArray_DATA(array));
     output.resize(static_cast<std::size_t>(count));
     for (npy_intp i = 0; i < count; ++i) {
+        const double realValue = npy_creal(data[i]);
+        const double imagValue = npy_cimag(data[i]);
+        if (!std::isfinite(realValue) || !std::isfinite(imagValue)) {
+            PyErr_SetString(PyExc_ValueError,
+                            "beam_values must contain finite values");
+            return false;
+        }
         output[static_cast<std::size_t>(i)] = Complex(
-            static_cast<float>(npy_creal(data[i])),
-            static_cast<float>(npy_cimag(data[i])));
+            static_cast<float>(realValue), static_cast<float>(imagValue));
     }
     return true;
 }
@@ -246,13 +258,17 @@ PyObject* beamform(PyObject*, PyObject* args, PyObject* kwargs) {
     if (!readBeamValues(beamObject, beamValues)) {
         return nullptr;
     }
-    int nBeam = static_cast<int>(beamValues.size());
-    Complex* beamValuesPtr = beamValues.data();
-    float dThetaFloat = static_cast<float>(dTheta);
-    if (nBeam <= 0 || dTheta <= 0.0) {
-        nBeam = -1;
-        dThetaFloat = 0.0f;
-        beamValuesPtr = nullptr;
+    const int nBeam = static_cast<int>(beamValues.size());
+    Complex* beamValuesPtr = nBeam > 0 ? beamValues.data() : nullptr;
+    float dThetaFloat = 0.0f;
+    if (nBeam > 0) {
+        if (!std::isfinite(dTheta) || dTheta <= 0.0) {
+            PyErr_SetString(
+                PyExc_ValueError,
+                "dtheta must be finite and positive when beam_values is supplied");
+            return nullptr;
+        }
+        dThetaFloat = static_cast<float>(dTheta);
     }
 
     const float freqFloat = static_cast<float>(freq);
@@ -286,7 +302,7 @@ PyObject* beamform(PyObject*, PyObject* args, PyObject* kwargs) {
         c0Float,
         sourceDistortion.empty() ? nullptr : sourceDistortion.data(),
         receiverDistortion.empty() ? nullptr : receiverDistortion.data(),
-        {nBeam > 0 ? nBeam : 0, dThetaFloat, beamValuesPtr}
+        {nBeam, dThetaFloat, beamValuesPtr}
     };
 
     try {

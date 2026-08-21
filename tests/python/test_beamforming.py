@@ -46,6 +46,26 @@ def test_unit_beam_pattern_matches_no_beam(matlab_reference):
     np.testing.assert_array_equal(unit_beam, no_beam)
 
 
+def test_low_level_explicit_beam_validation(matlab_reference):
+    bf = matlab_reference["inputs"].beamforming
+    sources = _points(bf.sx, bf.sy)
+    receivers = _points(bf.rx, bf.ry)
+    dx = bf.gx[1] - bf.gx[0]
+    centre = (np.mean(bf.gx), np.mean(bf.gy))
+    args = (
+        bf.kMat, bf.freq, bf.c0, sources, receivers,
+        bf.gx.size, bf.gy.size, dx, centre[0], centre[1],
+    )
+
+    with pytest.raises(ValueError, match="non-empty one-dimensional"):
+        _beamforming.beamform(*args, beam_values=[], dtheta=0.1)
+    with pytest.raises(ValueError, match="finite values"):
+        _beamforming.beamform(
+            *args, beam_values=np.array([1.0, np.nan]), dtheta=0.1)
+    with pytest.raises(ValueError, match="finite and positive"):
+        _beamforming.beamform(*args, beam_values=np.ones(3), dtheta=0.0)
+
+
 def test_background_beamforming_matches_matlab_reference(matlab_reference):
     pytest.importorskip("eikonal_solver")
     outputs = matlab_reference["outputs"]

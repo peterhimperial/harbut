@@ -24,10 +24,26 @@ bool finitePositive(float value) {
     return std::isfinite(value) && value > 0.0f;
 }
 
+bool finiteComplex(Complex value) {
+    return std::isfinite(value.real()) && std::isfinite(value.imag());
+}
+
 void validateArray(const ArrayView& array, const char* name) {
-    if (array.size <= 0 || array.x == nullptr || array.y == nullptr) {
+    if (array.size < 3 || array.x == nullptr || array.y == nullptr) {
         throw Error("invalidArray", std::string(name) +
-                    " must contain at least one transducer");
+                    " must contain at least three transducers");
+    }
+    for (int i = 0; i < array.size; ++i) {
+        if (!std::isfinite(array.x[i]) || !std::isfinite(array.y[i])) {
+            throw Error("invalidArray", std::string(name) +
+                        " coordinates must be finite");
+        }
+        for (int j = 0; j < i; ++j) {
+            if (array.x[i] == array.x[j] && array.y[i] == array.y[j]) {
+                throw Error("invalidArray", std::string(name) +
+                            " coordinates must be distinct");
+            }
+        }
     }
 }
 
@@ -50,9 +66,43 @@ void validateProblem(const Complex* image, const Problem& problem) {
     if (problem.kMatrix == nullptr) {
         throw Error("invalidKMatrix", "Scattering matrix pointer is null");
     }
-    if (problem.beam.size > 0 &&
-        (problem.beam.values == nullptr || !finitePositive(problem.beam.dTheta))) {
-        throw Error("invalidBeam", "Beam samples require positive angular spacing");
+    const std::size_t matrixSize =
+        static_cast<std::size_t>(problem.sources.size) *
+        static_cast<std::size_t>(problem.receivers.size);
+    for (std::size_t i = 0; i < matrixSize; ++i) {
+        if (!finiteComplex(problem.kMatrix[i])) {
+            throw Error("invalidKMatrix",
+                        "Scattering matrix samples must be finite");
+        }
+    }
+    if (problem.beam.size < 0) {
+        throw Error("invalidBeam", "Beam sample count must not be negative");
+    }
+    if (problem.beam.size > 0) {
+        if (problem.beam.values == nullptr ||
+            !finitePositive(problem.beam.dTheta)) {
+            throw Error("invalidBeam",
+                        "Beam samples require positive finite angular spacing");
+        }
+        for (int i = 0; i < problem.beam.size; ++i) {
+            if (!finiteComplex(problem.beam.values[i])) {
+                throw Error("invalidBeam", "Beam samples must be finite");
+            }
+        }
+    }
+}
+
+void validateDistortion(const float* distortion,
+                        std::size_t count,
+                        const char* name) {
+    if (distortion == nullptr) {
+        return;
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        if (!std::isfinite(distortion[i])) {
+            throw Error("invalidDistortion",
+                        std::string(name) + " samples must be finite");
+        }
     }
 }
 
@@ -125,6 +175,10 @@ ArrayGeometry calculateGeometry(const ArrayView& array) {
         geometry.tangentLength[i] = std::sqrt(
             geometry.tangentX[i]*geometry.tangentX[i] +
             geometry.tangentY[i]*geometry.tangentY[i]);
+        if (!finitePositive(geometry.tangentLength[i])) {
+            throw Error("arrayDefn",
+                        "Array geometry produced a degenerate transducer tangent");
+        }
     }
     return geometry;
 }
@@ -221,6 +275,18 @@ void beamform(Complex* image, const Problem& problem) {
     if (overlap && !hasSourceDistortion && hasReceiverDistortion) {
         throw Error("invalidDistortion",
                     "Colocated arrays require a source distortion field");
+    }
+
+    const std::size_t fieldSize =
+        static_cast<std::size_t>(problem.grid.nx) *
+        static_cast<std::size_t>(problem.grid.ny);
+    validateDistortion(problem.sourceDistortion,
+                       fieldSize * problem.sources.size,
+                       "Source distortion");
+    if (!overlap) {
+        validateDistortion(problem.receiverDistortion,
+                           fieldSize * problem.receivers.size,
+                           "Receiver distortion");
     }
 
     Eigen::setNbThreads(1);

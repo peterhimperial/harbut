@@ -5,6 +5,7 @@
 #include <complex>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -209,6 +210,79 @@ void testDistortionRequirements(const Data& data) {
     std::cout << "distortion validation passed\n";
 }
 
+void requireCoreError(const bf::Problem& problem,
+                      const std::string& expectedId,
+                      const std::string& message) {
+    bool threw = false;
+    try {
+        (void)run(problem);
+    } catch (const bf::Error& error) {
+        threw = error.id() == expectedId;
+    }
+    require(threw, message);
+}
+
+void testArrayValidation(const Data& data) {
+    auto problem = makeProblem(data, true, false);
+    problem.sources.size = 1;
+    problem.receivers.size = 1;
+    requireCoreError(problem, "invalidArray",
+                     "One-transducer geometry was not rejected");
+
+    problem = makeProblem(data, true, false);
+    problem.sources.size = 2;
+    problem.receivers.size = 2;
+    requireCoreError(problem, "invalidArray",
+                     "Two-transducer geometry was not rejected");
+
+    std::vector<float> duplicateX = data.sx;
+    std::vector<float> duplicateY = data.sy;
+    duplicateX[2] = duplicateX[1];
+    duplicateY[2] = duplicateY[1];
+    problem = makeProblem(data, false, false);
+    problem.sources = {nSources, duplicateX.data(), duplicateY.data()};
+    requireCoreError(problem, "invalidArray",
+                     "Duplicate transducer coordinates were not rejected");
+
+    std::vector<float> nonFiniteX = data.sx;
+    nonFiniteX[1] = std::numeric_limits<float>::infinity();
+    problem = makeProblem(data, false, false);
+    problem.sources = {nSources, nonFiniteX.data(), data.sy.data()};
+    requireCoreError(problem, "invalidArray",
+                     "Non-finite transducer coordinates were not rejected");
+    std::cout << "array validation passed\n";
+}
+
+void testBeamValidation(const Data& data) {
+    std::vector<Complex> values(3, Complex(1.0f, 0.0f));
+    auto problem = makeProblem(
+        data, false, false, {3, 0.0f, values.data()});
+    requireCoreError(problem, "invalidBeam",
+                     "Non-positive beam spacing was not rejected");
+
+    values[1] = Complex(std::numeric_limits<float>::quiet_NaN(), 0.0f);
+    problem = makeProblem(
+        data, false, false, {3, pi/180.0f, values.data()});
+    requireCoreError(problem, "invalidBeam",
+                     "Non-finite beam sample was not rejected");
+    std::cout << "beam validation passed\n";
+}
+
+void testSampleValidation(const Data& data) {
+    Data invalid = data;
+    invalid.kGeneral[0] = Complex(
+        std::numeric_limits<float>::quiet_NaN(), 0.0f);
+    requireCoreError(makeProblem(invalid, false, false), "invalidKMatrix",
+                     "Non-finite scattering sample was not rejected");
+
+    invalid = data;
+    invalid.sourceDistortion[0] =
+        std::numeric_limits<float>::quiet_NaN();
+    requireCoreError(makeProblem(invalid, false, true), "invalidDistortion",
+                     "Non-finite distortion sample was not rejected");
+    std::cout << "sample validation passed\n";
+}
+
 }  // namespace
 
 int main() {
@@ -217,6 +291,9 @@ int main() {
         testSnapshots(data);
         testUnitBeam(data);
         testDistortionRequirements(data);
+        testArrayValidation(data);
+        testBeamValidation(data);
+        testSampleValidation(data);
         std::cout << "All beamforming core tests passed.\n";
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {

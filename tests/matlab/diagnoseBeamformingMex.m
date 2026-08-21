@@ -85,6 +85,17 @@ function stats = diagnoseBeamformingMex()
         harbut.internal.beamformingCpp(kMatOverlap, freq, c0, sx, sy, sx, sy, ...
             nx, ny, dx, cx, cy, beamValues, dTheta, distS));
 
+    assertCoreError(@() harbut.beamform(0, freq, c0, 0, 0, 0, 0, ...
+        (-1:1)*dx, (-1:1)*dx), 'beamformingCpp:invalidArray');
+    assertCoreError(@() harbut.beamform(zeros(2), freq, c0, ...
+        [-dx; dx], [0; 0], [-dx; dx], [0; 0], ...
+        (-1:1)*dx, (-1:1)*dx), 'beamformingCpp:invalidArray');
+    duplicateX = [sx(1); sx(2); sx(2)];
+    duplicateY = [sy(1); sy(2); sy(2)];
+    assertCoreError(@() harbut.beamform(zeros(3), freq, c0, ...
+        duplicateX, duplicateY, duplicateX, duplicateY, ...
+        (-1:1)*dx, (-1:1)*dx), 'beamformingCpp:invalidArray');
+
     fprintf('Beamforming MEX path checks passed.\n');
 end
 
@@ -103,4 +114,17 @@ function stats = compareCase(name, noBeam, unitBeam)
     fprintf('%-24s max |unit beam - no beam| = %.6g\n', name, stats.maxAbs);
     assert(stats.maxAbs <= tolerance, ...
         '%s unit-beam result differs from no-beam result.', name);
+end
+
+
+function assertCoreError(functionHandle, expectedIdentifier)
+    try
+        functionHandle();
+        error('harbut:test:missingError', ...
+            'Expected %s was not raised.', expectedIdentifier);
+    catch errorInfo
+        assert(strcmp(errorInfo.identifier, expectedIdentifier), ...
+            'Expected %s, received %s.', ...
+            expectedIdentifier, errorInfo.identifier);
+    end
 end

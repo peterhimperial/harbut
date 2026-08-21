@@ -58,6 +58,12 @@ struct Problem {
 // specialised overlap path. If distortion is supplied for a non-colocated
 // problem, both sourceDistortion and receiverDistortion are required. For a
 // colocated problem sourceDistortion alone is sufficient.
+//
+// Each array requires at least three finite, distinct coordinates and must
+// produce a finite non-zero neighbour-derived tangent at every transducer.
+// Callers own all pointed-to storage and must provide kMatrix and distortion
+// buffers consistent with the dimensions in Problem. Scattering, beam and
+// supplied distortion samples must be finite.
 void beamform(Complex* image, const Problem& problem);
 
 }  // namespace harbut::beamforming
